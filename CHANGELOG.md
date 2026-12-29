@@ -2,18 +2,27 @@
 
 All notable updates to the `video-production` Hotel Video Skill are documented in this file.
 
-## [2.0.0] - 2026-12-28
-
-### Changed (Breaking Architecture Upgrade)
-- **Switched Completely to JianYing Pro Official MCP (`@capcut/jianying-mcp` + `jianying-create`)**:
-  - Replaced ChatCut Desktop with native **JianYing Pro Desktop** as the primary multi-track timeline engine.
-  - Eliminated cross-editor draft export transition/font loss by applying native JianYing Pro transitions and fonts directly inside brand-new empty JianYing Pro drafts.
-  - Updated BGM exhaustion fallback to JianYing Pro built-in library and visual screening to native multimodal video + FFmpeg frame extraction.
+## [2.1.1] - 2026-12-28
 
 ### Added
-- **Script-First Interview Branching (Phase 3 Q1)**: Always asks for the user's script first; if provided, derives video priorities directly from the script and skips asking for hero selling points. Asks for 1-3 selling points only on no-script visual videos.
-- **Douyin Blue-V Publishing Copy Pack (Phase 5 Step 6 & `references/publish-and-cover-guide.md`)**: Automatically generates 3 distinct titles (Brand Atmosphere / Hero Conversion / Search SEO), 5-8 tiered `#hashtags`, and 1 pinned comment CTA audited strictly against Douyin Blue-V Advertising Law banned superlatives, saved to `05_work/publish-copy.md`.
-- **Dual-Orientation Cover Production (Phase 6A & `references/publish-and-cover-guide.md`)**: Automatically triggers a dedicated `/grill-me` cover interview after video assembly (supporting user reference images to emulate layout/typography taste, and extracting real graded video frames or using real hotel photos), rendering both `1080x1920` portrait covers (locked inside centered 3:4 Douyin Blue-V grid safe zone) and independently composed `1920x1080` landscape covers to `05_work/covers/` with zero stretching and zero typos.
+- **Strict Video-Content Grounding Law (标题与封面 100% 符合当前视频内容，严禁货不对板)**:
+  - Mandates that all 3 Douyin Blue-V video titles, `#hashtags`, pinned comment, and 9:16/16:9 cover titles MUST strictly reflect ONLY the narration and scenes actually shown in THIS video.
+  - Explicitly bans pulling unshown facilities or perks from `*酒店详情介绍以及卖点*` into titles/covers just for clickbait, with a pre-output content-match self-check.
+
+## [2.1.0] - 2026-12-28
+
+### Changed
+- **Restored ChatCut Desktop MCP (`chatcut_desktop`) as Primary Assembly Engine**: Eliminates JianYing UI window contention so users can edit other JianYing Pro drafts freely while agents assemble new projects in ChatCut Desktop.
+- **Restored `NEVER list` Draft Isolation**: Explicitly bans listing, opening, cloning, or referencing other ChatCut drafts.
+
+### Added
+- **JianYing Pro Lossless Transition Handoff**: Strictly bans ChatCut-exclusive / incompatible built-in transitions; uses cross-track `0.4s-0.8s` overlap + opacity fade-in (`0%->100%`) OR clean hard cuts for 1-click JianYing `应用到全部`.
+- **Retained All v2.0.0 Features**: Script-First Interview Branching, Douyin Blue-V Compliant Publishing Copy Pack, and Dual-Orientation Cover Production (`/grill-me` with reference image).
+
+## [2.0.0] - 2026-12-28
+
+### Added
+- Added Script-First Interview Branching, Douyin Blue-V Publishing Copy Pack, and Dual-Orientation Cover Production (`/grill-me` with reference image).
 
 ## [1.2.0] - 2026-12-24
 

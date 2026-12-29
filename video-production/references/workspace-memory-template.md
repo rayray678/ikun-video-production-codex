@@ -5,7 +5,7 @@ description: "Single-hotel workspace memory of factual hotel preferences, unifie
 
 # Hotel Video Revision Memory (Single-Hotel Workspace Only)
 
-Standing preferences learned from past video reviews for THIS hotel workspace only. Apply automatically during `/grill-me`, `/plan`, footage processing, HyperFrames rendering, JianYing Pro assembly, Blue-V publish copy, and cover design, while still designing every video freshly and **ALWAYS asking the user directly in Phase 3 for THIS video's Video Style, Motion Style, Unique Ending Motion (`HF-END`), and Music Style**.
+Standing preferences learned from past video reviews for THIS hotel workspace only. Apply automatically during `/grill-me`, `/plan`, footage processing, HyperFrames rendering, ChatCut Desktop assembly, Blue-V publish copy, and cover design, while still designing every video freshly and **ALWAYS asking the user directly in Phase 3 for THIS video's Video Style, Motion Style, Unique Ending Motion (`HF-END`), and Music Style**.
 
 When updating via `/learn`:
 - Record ONLY preferences specific to this hotel (client wording taboos, brand colors/fonts/LUT, logo rules, recurring hotel presentation or cover norms).

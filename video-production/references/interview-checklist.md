@@ -1,4 +1,4 @@
-# Hotel Video Discovery Interview Checklist & Fallback Types (JianYing Pro Edition)
+# Hotel Video Discovery Interview Checklist & Fallback Types (ChatCut + JianYing Handoff Edition)
 
 Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview). Ask **one question at a time** (ALWAYS calling `ask_question` with 2-4 choices when available in Antigravity), putting `(Recommended)` first.
 
@@ -15,13 +15,15 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
 ### 1b. Hero Selling Points (ONLY Ask for No-Script Videos)
 - Present verified highlights from `*酒店详情介绍以及卖点*` (enriched by other workspace hotel docs). Ask which **1 to 3 hero selling points** to prioritize and any mandatory on-screen facts.
 
-### 2. `[ALWAYS ASK]` Video Style & Editing Pacing (视频风格)
-- Directly ask what overall **Video Style (视频风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 2; note that smooth slow-motion long takes covering 1-2 sentences per shot and JianYing Pro native transitions are supported):
-  1. **Ultra-Luxury Brand Film (顶奢品牌宣传片风)** - Unhurried slow-motion & continuous long takes (`4s-12s+`, 1-2 sentences per shot), clean cuts or native JianYing soft dissolves (`叠化 0.4s-0.8s`), maximum architectural elegance (Recommended for flagship/luxury properties)
+### 2. `[ALWAYS ASK]` Video Style, Pacing & JianYing-Safe Transitions (视频风格与剪映无损转场)
+- Directly ask what overall **Video Style (视频风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 2; note smooth slow-motion long takes covering 1-2 sentences per shot):
+  1. **Ultra-Luxury Brand Film (顶奢品牌宣传片风)** - Unhurried slow-motion & continuous long takes (`4s-12s+`, 1-2 sentences per shot), maximum architectural elegance (Recommended for flagship/luxury properties)
   2. **Lifestyle Resort Showcase (质感度假种草风)** - Relaxed `3.5s-8s` smooth slow-motion shots (1 shot per 1-2 sentences where fitting), sunlit lifestyle & sensory pacing
   3. **Crisp Room Tour / Commercial (明快探店高转化风)** - Clear room-by-room selling-point rhythm (1 steady slow-motion shot per sentence or continuous glide across 1-2 sentences, no choppy mid-sentence cuts)
   4. **Cinematic Emotional Mood Film (电影感氛围叙事风)** - Poetic slow-motion long takes (`5s-12s+`) with music breathing pauses and atmospheric visual flow
   5. **Other / Custom (自定义视频风格)** - User specifies exact reference vibe, pacing, or transitions
+- **JianYing Pro Handoff Transition Mode** (briefly confirm if dissolves are needed; NEVER use incompatible ChatCut-exclusive transitions that disappear in JianYing Pro):
+  - **Lossless Cross-Track Opacity Dissolve (跨轨 0.5s 重叠 + 不透明度淡入，导剪映 0 丢失)** (Recommended for luxury dissolves) OR **Clean Hard Cuts in ChatCut (纯硬切排轨，进剪映 3 秒一键“应用到全部”加原生转场)**.
 
 ### 3. `[ALWAYS ASK]` Motion Graphics & Caption Style (动效与字幕风格)
 - Directly ask what **Motion & Caption Style (动效风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 1):
@@ -30,7 +32,7 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
   3. **High-Conversion Showcase (高转化探店信息动效)** - Clear structured perk/spec callouts, snappy smooth kinetic highlights, mobile-clear highlighted captions
   4. **Oriental Zen / Heritage (东方禅意雅致动效)** - Vertical/asymmetric serif, subtle seal/ink accents, quiet poetic reveals
   5. **Other / Custom (自定义动效风格)** - User describes exact look, motion density, and caption style
-- Note: Regardless of style, ALL JianYing Pro subtitles and HyperFrames motion text remain **100% character-for-character verbatim** to the user's script (zero typos), and all overlay graphics render as **standalone transparent-alpha V3 `.mov` assets** (never baked into V1 footage).
+- Note: Regardless of style, ALL ChatCut subtitles and HyperFrames motion text remain **100% character-for-character verbatim** to the user's script (zero typos), and all overlay graphics render as **standalone transparent-alpha V3 `.mov` assets** (never baked into V1 footage; exports free into JianYing Pro).
 
 ### 4. `[ALWAYS ASK]` Unique Bespoke Ending Motion (`HF-END` 片尾专属动效 - Different Every Video)
 - **HARD RULE**: NEVER skip this question and NEVER repeat/reuse any previous video's ending.
@@ -50,8 +52,8 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
   - **BGM sourcing & Gemini Pro Quota Gate**:
     1. **Gemini Web Lyria 3 Pro Prompt Handoff (Recommended, 0 extra API fee)** - Agent outputs a complete tailored Lyria 3 Pro English prompt after `/plan` approval; user generates in Gemini Web using Gemini Pro membership and drops the `.mp3`/`.wav` file into chat; agent copies it into `04_audio_bgm/`.
     2. **User supplies existing BGM file** (drop in chat or `04_audio_bgm/`).
-    3. **JianYing Pro built-in BGM (剪映内置免费曲库)** matching the chosen Music Style (0 extra credits).
-  - When Option 1 (Gemini Web Lyria 3 Pro) is selected, **ALWAYS ask remaining Gemini Pro web AI music quota**, state estimated usage (e.g., 1 full track + 1 reroll), and confirm **JianYing Pro built-in BGM** fallback matching the chosen Music Style if quota is exhausted.
+    3. **ChatCut Desktop built-in BGM** matching the chosen Music Style (0 cloud credits).
+  - When Option 1 (Gemini Web Lyria 3 Pro) is selected, **ALWAYS ask remaining Gemini Pro web AI music quota**, state estimated usage (e.g., 1 full track + 1 reroll), and confirm **ChatCut Desktop built-in BGM** fallback matching the chosen Music Style if quota is exhausted.
 
 ### 6. Unified Color Grading Style & Log ("灰片") Check
 - Pick **one unified color look** (all Log/flat "灰片" clips restored first, then matched across every shot):
@@ -63,12 +65,12 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
 - Briefly ask if footage contains mixed cameras or **Log / HLG / D-Log / S-Log ("灰片")** clips.
 
 ### 7. Slow-Motion, Long-Take & Shake Handling Standard
-- Confirm default **smooth slow camera movement + long-take friendly splicing** (1 smooth shot holds 1 full sentence or spans 2 matching consecutive sentences without forced mid-sentence cuts; note any exceptions like talking-head at 1.0x) + **3-tier shake salvage with 100% full-length files preserved** (soft-trim steady windows on JianYing Pro V1; full-clip stabilize fixable shake and verify; reject ONLY unsalvageable or still-shaky clips).
+- Confirm default **smooth slow camera movement + long-take friendly splicing** (1 smooth shot holds 1 full sentence or spans 2 matching consecutive sentences without forced mid-sentence cuts; note any exceptions like talking-head at 1.0x) + **3-tier shake salvage with 100% full-length files preserved** (soft-trim steady windows on ChatCut V1; full-clip stabilize fixable shake and verify; reject ONLY unsalvageable or still-shaky clips).
 
 ### 8. Format, Cross-Orientation Design, Voiceover & Missing-Shot Policy (Ask only if unspecified)
 - Aspect ratio (`9:16` vs. `16:9`), publishing target (default **Douyin Blue-V / 抖音蓝V号**), & fps (`30fps` Recommended vs. `60fps`).
 - **Cross-orientation clip handling (NEVER stretch!)**: Prefer same-orientation clips; when cross-orientation clips (e.g., 16:9 in 9:16 or 9:16 in 16:9) appear, confirm preferred design:
-  1. **Silky Animated 2/3-Panel Collage (高级分屏拼贴动效：横屏三竖格 / 竖屏三横格 + 交错丝滑入场与细线边框)** (Recommended when 2-3 cohesive cross-orientation clips exist; each clip stays independently editable on JianYing Pro tracks)
+  1. **Silky Animated 2/3-Panel Collage (高级分屏拼贴动效：横屏三竖格 / 竖屏三横格 + 交错丝滑入场与细线边框)** (Recommended when 2-3 cohesive cross-orientation clips exist; each clip stays independently editable on ChatCut & exported JianYing Pro tracks)
   2. **Uniform Scale-to-Fill Crop (等比放大裁切填满，无黑边无拉伸)** (for single high-res 4K/cleanly croppable clip)
   3. **Blurred-Background Fit (等比居中 + 模糊背景底衬，保留完整画面)**
   4. **Strict Same-Orientation Only (仅用同方向素材，缺片直接暂停补素材)**
