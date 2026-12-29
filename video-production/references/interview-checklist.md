@@ -1,15 +1,23 @@
-# Hotel Video Discovery Interview Checklist & Fallback Types
+# Hotel Video Discovery Interview Checklist & Fallback Types (JianYing Pro Edition)
 
 Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview). Ask **one question at a time** (ALWAYS calling `ask_question` with 2-4 choices when available in Antigravity), putting `(Recommended)` first.
 
-**MANDATORY NEVER-SKIP RULE**: Items **2 (Video Style)**, **3 (Motion Style)**, **4 (Unique Ending Motion `HF-END`)**, and **5 (Music Style)** MUST ALWAYS be asked directly to the user for EVERY video (unless already specified in the current chat). Never skip them based on memory or past videos.
+**MANDATORY RULES**:
+1. **Script-First Branching (文案优先)**: ALWAYS ask Question 1 (Script Intake) FIRST. If the user supplies a script, derive video focus directly from the script and **SKIP Question 1b (Hero Selling Points)**. Ask Question 1b ONLY when the video has NO script (pure visual/mood film).
+2. **NEVER-SKIP STYLE RULE**: Items **2 (Video Style)**, **3 (Motion Style)**, **4 (Unique Ending Motion `HF-END`)**, and **5 (Music Style)** MUST ALWAYS be asked directly to the user for EVERY video (unless already specified in the current chat).
 
-### 1. Hero Selling Points
+### 1. `[FIRST QUESTION]` Script Intake (文案优先分支)
+- Ask directly: *"Do you already have a script for this video? (You can paste the script text or drop a file right here, or tell me if this is a no-script pure-visual video.)"*
+  1. **I have a script ready (我有文案，直接发你 / 拖入文件)** (Recommended - agent reads script directly and skips selling-point selection)
+  2. **No script / pure visual mood film (无文案 / 纯画面氛围视频)** (agent then asks Question 1b)
+- **If Script Provided**: Acknowledge & lock the script verbatim for later `/plan` fact-checking (NEVER silently edit wording), and jump directly to **Question 2**.
+
+### 1b. Hero Selling Points (ONLY Ask for No-Script Videos)
 - Present verified highlights from `*酒店详情介绍以及卖点*` (enriched by other workspace hotel docs). Ask which **1 to 3 hero selling points** to prioritize and any mandatory on-screen facts.
 
 ### 2. `[ALWAYS ASK]` Video Style & Editing Pacing (视频风格)
-- Directly ask what overall **Video Style (视频风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 2; note that smooth slow-motion long takes covering 1-2 sentences per shot are supported by default without forced choppy cuts):
-  1. **Ultra-Luxury Brand Film (顶奢品牌宣传片风)** - Unhurried slow-motion & continuous long takes (`4s-12s+`, 1-2 sentences per shot), clean cuts/soft dissolves, maximum architectural elegance (Recommended for flagship/luxury properties)
+- Directly ask what overall **Video Style (视频风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 2; note that smooth slow-motion long takes covering 1-2 sentences per shot and JianYing Pro native transitions are supported):
+  1. **Ultra-Luxury Brand Film (顶奢品牌宣传片风)** - Unhurried slow-motion & continuous long takes (`4s-12s+`, 1-2 sentences per shot), clean cuts or native JianYing soft dissolves (`叠化 0.4s-0.8s`), maximum architectural elegance (Recommended for flagship/luxury properties)
   2. **Lifestyle Resort Showcase (质感度假种草风)** - Relaxed `3.5s-8s` smooth slow-motion shots (1 shot per 1-2 sentences where fitting), sunlit lifestyle & sensory pacing
   3. **Crisp Room Tour / Commercial (明快探店高转化风)** - Clear room-by-room selling-point rhythm (1 steady slow-motion shot per sentence or continuous glide across 1-2 sentences, no choppy mid-sentence cuts)
   4. **Cinematic Emotional Mood Film (电影感氛围叙事风)** - Poetic slow-motion long takes (`5s-12s+`) with music breathing pauses and atmospheric visual flow
@@ -22,12 +30,12 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
   3. **High-Conversion Showcase (高转化探店信息动效)** - Clear structured perk/spec callouts, snappy smooth kinetic highlights, mobile-clear highlighted captions
   4. **Oriental Zen / Heritage (东方禅意雅致动效)** - Vertical/asymmetric serif, subtle seal/ink accents, quiet poetic reveals
   5. **Other / Custom (自定义动效风格)** - User describes exact look, motion density, and caption style
-- Note: Regardless of style, ALL subtitles and motion text remain **100% character-for-character verbatim** to the user's script (zero typos), and all overlay graphics render as **standalone transparent-alpha V3 assets** (never baked into V1 footage).
+- Note: Regardless of style, ALL JianYing Pro subtitles and HyperFrames motion text remain **100% character-for-character verbatim** to the user's script (zero typos), and all overlay graphics render as **standalone transparent-alpha V3 `.mov` assets** (never baked into V1 footage).
 
 ### 4. `[ALWAYS ASK]` Unique Bespoke Ending Motion (`HF-END` 片尾专属动效 - Different Every Video)
 - **HARD RULE**: NEVER skip this question and NEVER repeat/reuse any previous video's ending.
 - Directly ask what **THIS video's unique closing motion** should look like, presenting **3 fresh distinct concepts** rotated from `references/luxury-aesthetic-guide.md` Section 1 (matched to the user's chosen Video & Motion Style) **+ Other / Custom**.
-- Briefly confirm closing details: exact verbatim copy/tagline/CTA, optional logo file, transparent overlay vs. full-frame end-card, and target duration (`3.5s-6.0s`).
+- Briefly confirm closing details: exact verbatim copy/tagline/CTA, optional logo file, transparent V3 overlay vs. full-frame V2 end-card, and target duration (`3.5s-6.0s`).
 
 ### 5. `[ALWAYS ASK]` Music Style, Ambient Sound & Gemini Web BGM Handoff (音乐风格)
 - Directly ask what **Music Style (音乐风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 3):
@@ -42,8 +50,8 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
   - **BGM sourcing & Gemini Pro Quota Gate**:
     1. **Gemini Web Lyria 3 Pro Prompt Handoff (Recommended, 0 extra API fee)** - Agent outputs a complete tailored Lyria 3 Pro English prompt after `/plan` approval; user generates in Gemini Web using Gemini Pro membership and drops the `.mp3`/`.wav` file into chat; agent copies it into `04_audio_bgm/`.
     2. **User supplies existing BGM file** (drop in chat or `04_audio_bgm/`).
-    3. **ChatCut Desktop built-in BGM** matching the chosen Music Style (0 cloud credits).
-  - When Option 1 (Gemini Web Lyria 3 Pro) is selected, **ALWAYS ask remaining Gemini Pro web AI music quota**, state estimated usage (e.g., 1 full track + 1 reroll), and confirm ChatCut Desktop BGM fallback matching the chosen Music Style if quota is exhausted.
+    3. **JianYing Pro built-in BGM (剪映内置免费曲库)** matching the chosen Music Style (0 extra credits).
+  - When Option 1 (Gemini Web Lyria 3 Pro) is selected, **ALWAYS ask remaining Gemini Pro web AI music quota**, state estimated usage (e.g., 1 full track + 1 reroll), and confirm **JianYing Pro built-in BGM** fallback matching the chosen Music Style if quota is exhausted.
 
 ### 6. Unified Color Grading Style & Log ("灰片") Check
 - Pick **one unified color look** (all Log/flat "灰片" clips restored first, then matched across every shot):
@@ -55,18 +63,20 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
 - Briefly ask if footage contains mixed cameras or **Log / HLG / D-Log / S-Log ("灰片")** clips.
 
 ### 7. Slow-Motion, Long-Take & Shake Handling Standard
-- Confirm default **smooth slow camera movement + long-take friendly splicing** (1 smooth shot can hold 1 full sentence or span 2 matching consecutive sentences without forced mid-sentence cuts; note any exceptions like talking-head at 1.0x) + **3-tier shake salvage with 100% full-length files preserved** (soft-trim steady windows on ChatCut V1; full-clip stabilize fixable shake and verify; reject ONLY unsalvageable or still-shaky clips).
+- Confirm default **smooth slow camera movement + long-take friendly splicing** (1 smooth shot holds 1 full sentence or spans 2 matching consecutive sentences without forced mid-sentence cuts; note any exceptions like talking-head at 1.0x) + **3-tier shake salvage with 100% full-length files preserved** (soft-trim steady windows on JianYing Pro V1; full-clip stabilize fixable shake and verify; reject ONLY unsalvageable or still-shaky clips).
 
-### 8. Format, Cross-Orientation Design, Script, Voiceover & Missing-Shot Policy (Ask only if unspecified)
-- Aspect ratio (`9:16` vs. `16:9`) & fps (`30fps` Recommended vs. `60fps`).
-- **Cross-orientation clip handling (NEVER stretch!)**: Prefer same-orientation clips; when cross-orientation clips (e.g., 16:9 in 9:16 or 9:16 in 16:9) are included, confirm preferred design:
-  1. **Silky Animated 2/3-Panel Collage (高级分屏拼贴动效：横屏三竖格 / 竖屏三横格 + 交错丝滑入场与细线边框)** (Recommended when 2-3 cohesive cross-orientation clips exist; each clip stays independently editable on ChatCut tracks)
+### 8. Format, Cross-Orientation Design, Voiceover & Missing-Shot Policy (Ask only if unspecified)
+- Aspect ratio (`9:16` vs. `16:9`), publishing target (default **Douyin Blue-V / 抖音蓝V号**), & fps (`30fps` Recommended vs. `60fps`).
+- **Cross-orientation clip handling (NEVER stretch!)**: Prefer same-orientation clips; when cross-orientation clips (e.g., 16:9 in 9:16 or 9:16 in 16:9) appear, confirm preferred design:
+  1. **Silky Animated 2/3-Panel Collage (高级分屏拼贴动效：横屏三竖格 / 竖屏三横格 + 交错丝滑入场与细线边框)** (Recommended when 2-3 cohesive cross-orientation clips exist; each clip stays independently editable on JianYing Pro tracks)
   2. **Uniform Scale-to-Fill Crop (等比放大裁切填满，无黑边无拉伸)** (for single high-res 4K/cleanly croppable clip)
   3. **Blurred-Background Fit (等比居中 + 模糊背景底衬，保留完整画面)**
   4. **Strict Same-Orientation Only (仅用同方向素材，缺片直接暂停补素材)**
-- Chat-direct drop for script, voiceover, and candidate clips (only USED clips copied to `03_footage/` after approval; workspace paths locked anti-offline).
+- Chat-direct drop for voiceover and candidate clips (only USED clips copied to `03_footage/` after approval; workspace paths locked anti-offline).
 - Standalone audio (Recommended) vs. embedded VO; silence trimming preference.
 - Missing-shot policy: **Proactively pause and ask the user to drop missing clips into chat before finalizing `/plan`** (Recommended) vs. HyperFrames card / AI B-roll.
+
+*(Note: Dual-Orientation 9:16 & 16:9 Cover Production runs its own dedicated `/grill-me` interview in Phase 6A AFTER video assembly so real color-graded frames from the finished footage can be chosen.)*
 
 ---
 

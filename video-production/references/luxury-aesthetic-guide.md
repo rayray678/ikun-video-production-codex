@@ -12,8 +12,8 @@ ALWAYS ask the user which motion style they want for THIS video (offer 3-4 optio
 1. **100% Verbatim Character Lock**: Zero typos, zero missing glyphs, zero paraphrasing of `01_script/`.
 2. **Strict Standalone Transparent Alpha Track (动效绝对分离，严禁合成进底片)**:
    - NEVER embed V1 video footage (`<video>` / clip frames) inside a HyperFrames overlay export, and NEVER composite/burn motion graphics onto V1 clips via `ffmpeg overlay`!
-   - Every overlay that sits above footage (including animated multi-panel hairline dividers, gallery borders, and labels) MUST be authored on a `background: transparent` canvas matching the exact project aspect ratio (`1080x1920` for 9:16 or `1920x1080` for 16:9) and rendered as a **standalone alpha-channel asset** (ProRes 4444 `.mov` with `yuva444p10le`, or ChatCut-verified alpha format) placed strictly on **Track V3** in ChatCut Desktop.
-   - If you need to check legibility against footage before export, composite a temporary screenshot ONLY inside `05_work/_inspect/` - NEVER export a flattened footage+motion file as the timeline asset. Replacing or trimming ANY V1 clip in ChatCut MUST leave all V3 motion graphics 100% untouched.
+   - Every overlay that sits above footage (including animated multi-panel hairline dividers, gallery borders, and labels) MUST be authored on a `background: transparent` canvas matching the exact project aspect ratio (`1080x1920` for 9:16 or `1920x1080` for 16:9) and rendered as a **standalone alpha-channel ProRes 4444 `.mov` (`yuva444p10le`)** placed strictly on **Track V3** in JianYing Pro.
+   - If you need to check legibility against footage before export, composite a temporary screenshot ONLY inside `05_work/_inspect/` - NEVER export a flattened footage+motion file as the timeline asset. Replacing or trimming ANY V1 clip in JianYing Pro MUST leave all V3 motion graphics 100% untouched.
 
 ### Option A: Ultra-Luxury Editorial (顶奢宣传片极简高级风)
 - **Benchmark**: Aman, Four Seasons, Bulgari, Rosewood, Architectural Digest.
@@ -44,7 +44,7 @@ ALWAYS ask the user which motion style they want for THIS video (offer 3-4 optio
 - Follow the user's exact visual reference, brand manual, typography, motion energy, and caption styling.
 
 ### Mandatory Unique Ending Motion (`HF-END`: Every Video Different, ALWAYS Ask User)
-EVERY video MUST finish with a dedicated bespoke closing motion (`3.5s-6.0s`, or user-specified duration) kept strictly separate from V1 footage (transparent alpha on V3 when overlaying final shot, OR standalone full-frame card on V2 with zero baked V1 footage). **NEVER repeat the same ending twice** and **ALWAYS ask the user directly in Phase 3** (offer 3 fresh rotated options matched to the chosen Motion/Video Style + Custom):
+EVERY video MUST finish with a dedicated bespoke closing motion (`3.5s-6.0s`, or user-specified duration) kept strictly separate from V1 footage (transparent alpha `.mov` on V3 when overlaying final shot, OR standalone full-frame card on V2 with zero baked V1 footage). **NEVER repeat the same ending twice** and **ALWAYS ask the user directly in Phase 3** (offer 3 fresh rotated options matched to the chosen Motion/Video Style + Custom):
 1. **Architectural Hairline Aperture (建筑画框收束落版)**: Thin frame/corner lines draw in gently around hotel name & coordinates over fading final shot.
 2. **Silk / Matte Veil Dissolve (丝幕/哑光渐融落版)**: Soft translucent veil deepens over final slow shot as brand lockup lifts from a hairline mask.
 3. **Textured Signature End-Card (典藏质感全屏落版)**: Dissolves to a full-frame textured card (warm ivory, obsidian, or brand color) with logo, title, and location/CTA.
@@ -63,9 +63,9 @@ ALWAYS ask the user which Video Style they want for THIS video (offer 3-4 option
 **Universal Long-Take & Slow-Motion Rule**: Unless the user explicitly requests rapid montage cutting, NEVER chop a single sentence into multiple frantic cuts. Holding **1 smooth slow-motion shot for 1 full sentence** or **1 continuous long take spanning 2 consecutive sentences (6s-12s+)** is encouraged whenever the clip stays steady and visually matches all covered lines.
 
 1. **Ultra-Luxury Brand Film (顶奢品牌宣传片风)**
-   - Unhurried slow-motion shots and continuous long takes (`4s-12s+`, comfortably holding 1-2 full sentences per shot), architectural symmetry & golden/blue-hour light priority, `Wide -> Medium -> Detail -> Hero` progression, **clean hard cuts or soft `0.4s-0.8s` cross-dissolves ONLY** (ban flashy wipes/spins/zooms).
+   - Unhurried slow-motion shots and continuous long takes (`4s-12s+`, comfortably holding 1-2 full sentences per shot), architectural symmetry & golden/blue-hour light priority, `Wide -> Medium -> Detail -> Hero` progression, **clean hard cuts or native JianYing Pro soft `0.4s-0.8s` cross-dissolves (`叠化`) ONLY** (ban flashy wipes/spins/zooms).
 2. **Lifestyle Resort Showcase / Xiaohongshu Vibe (质感度假种草 / 氛围旅拍风)**
-   - Relaxed `3.5s-8s` smooth slow-motion shots (1 shot per 1-2 sentences where fitting), sunlit lifestyle & sensory details (pool, breakfast, view, linen), clean cuts + occasional soft dissolves.
+   - Relaxed `3.5s-8s` smooth slow-motion shots (1 shot per 1-2 sentences where fitting), sunlit lifestyle & sensory details (pool, breakfast, view, linen), clean cuts + occasional native soft dissolves.
 3. **Crisp Room Tour / High-Retention Commercial (节奏明快探店 / 高转化商业风)**
    - Clear beat-by-beat spatial walkthrough (`exterior -> lobby -> suite -> bath -> dining -> view`), still avoiding choppy mid-sentence cuts (1 steady slow-motion B-roll clip per selling-point sentence, or longer smooth room-glide takes across 1-2 sentences, paired with `1.0x` host/talking-head if used), crisp clean cuts.
 4. **Cinematic Storytelling / Emotional Mood Film (电影叙事 / 情绪短片风)**
@@ -97,18 +97,18 @@ NEVER drop 3 static clips abruptly onto screen at once! Choreograph every multi-
 2. **Living Slow Drift During Hold**:
    - Each panel runs smooth slow-motion footage AND adds a whisper-subtle continuous Ken Burns drift (`1.00x -> 1.04x` slow push or slight opposing parallax pan across the 3 panels) so the whole triptych breathes like a cinema exhibition.
 3. **Decoupled V3 HyperFrames Architectural Frame / Divider Accent**:
-   - Render the thin `1px` hairline dividers (which smoothly draw in right as the panels settle), subtle corner frame ticks, soft edge vignette, or minimal verbatim micro-labels as a **standalone transparent-alpha V3 HyperFrames file** (`hf-split-xx.mov`), NEVER baked into the video clips!
+   - Render the thin `1px` hairline dividers (which smoothly draw in right as the panels settle), subtle corner frame ticks, soft edge vignette, or minimal verbatim micro-labels as a **standalone transparent-alpha V3 HyperFrames `.mov` file** (`hf-split-xx.mov`), NEVER baked into the video clips!
 4. **Unified Color & Smooth Exit**:
    - Tightly match exposure, white balance, and color temperature across all 2-3 clips inside the same collage so they look shot together.
-   - Exit with a cohesive soft cross-dissolve (`0.5s-0.8s`) or synchronized staggered curtain/fade-out into the next full-frame shot.
-5. **Non-Destructive ChatCut Track Architecture**:
-   - Stack the 2-3 full-length native-aspect clips independently on adjacent ChatCut tracks (`V1a / V1b / V1c`) with uniform scale + clean rectangular mask/crop + smooth position/scale/opacity keyframes, topped by the decoupled V3 alpha divider overlay - so the user can swap, trim, or reframe ANY single panel inside ChatCut without losing the other panels or the V3 divider motion!
+   - Exit with a cohesive soft cross-dissolve (`0.5s-0.8s`) or synchronized staggered fade-out into the next full-frame shot.
+5. **Non-Destructive JianYing Pro Track Architecture**:
+   - Stack the 2-3 full-length native-aspect clips independently on adjacent JianYing Pro tracks (`V1a / V1b / V1c`) with uniform scale + clean rectangular mask/crop + smooth position/scale/opacity keyframes (or native JianYing gentle slide/fade entrance animation if MCP lacks custom bezier keyframes), topped by the decoupled V3 alpha divider overlay - so the user can swap, trim, or reframe ANY single panel inside JianYing Pro without losing the other panels or the V3 divider motion!
 
 ---
 
 ## 3. Music & Soundscape Style Menu (音乐风格选项库)
 
-ALWAYS ask the user which Music Style they want for THIS video (offer 3-4 options + Custom) before generating AI music or selecting ChatCut fallback BGM:
+ALWAYS ask the user which Music Style they want for THIS video (offer 3-4 options + Custom) before generating AI music or selecting JianYing Pro fallback BGM:
 
 1. **Ultra-Luxury Atmospheric Sanctuary (顶奢静谧氛围感)**
    - Minimalist felt piano, warm sustained cello/chamber strings pad, airy hall reverb (`60-78 BPM`, deeply atmospheric, spacious mid-range for VO).
