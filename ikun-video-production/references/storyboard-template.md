@@ -1,6 +1,6 @@
 # Storyboard & Assembly Plan Template (ChatCut + JianYing Handoff Edition)
 
-Save completed plan to `<project-folder>/05_work/storyboard-plan.md` and present during `/plan` for approval.
+Save completed plan to `<project-folder>/05_work/storyboard-plan.md`. 在聊天里发出第 9 节完整分镜表，附文件路径和待决差异。只问是否批准当前版本，然后硬停。修订后重新发完整表并等明确批准。Codex 的 Plan 模式或工具授权不代表分镜批准。
 
 ## 1. Project Overview
 
@@ -61,6 +61,8 @@ Save completed plan to `<project-folder>/05_work/storyboard-plan.md` and present
 
 ## 7. Media Copy Manifest (Anti-Offline Path Lock)
 
+Review the per-clip records in `05_work/_inspect/footage-audit.md` before filling this table. Resolve every 「不确定」 with the user. These rows are examples only.
+
 After approval, **COPY (never move) ONLY `YES` items** into `<project-folder>/` and import strictly from workspace paths into ChatCut Desktop (ensuring exported JianYing Pro drafts stay online).
 
 | Asset Type | Original Source Path | Used? | True Orientation / Composition / Stability / Slow-Mo / Color Audit | Target Workspace Copy Path | Action |
@@ -97,15 +99,19 @@ After approval, **COPY (never move) ONLY `YES` items** into `<project-folder>/` 
 
 ## 11. Post-Delivery Deliverables Preview
 
+下列内容是预期交付标准。在 ChatCut 实际排轨并回读核验前，不得声称已排轨。导出结果须以实际核验为准。
+
 - **JianYing Pro Handoff Ready**: Exported from ChatCut Desktop (`Export -> Project -> JianYing Pro`) with 0 dropped transitions and full non-destructive handles.
 - **Douyin Blue-V Publishing Pack** (`05_work/publish-copy.md`): 3 compliant titles + 5-8 tiered `#hashtags` + 1 pinned comment CTA **100% matched to THIS video's actual content** (zero unshown clickbait).
-- **Dual-Orientation Covers (`/grill-me` in Phase 6A)**: Portrait `1080x1920` (locked inside 3:4 Blue-V grid safe zone) + Landscape `1920x1080` rendered into `05_work/covers/` after interactive reference-image & base-frame interview.
+- **Dual-Orientation Covers (built-in interview in Phase 6A)**: Portrait `1080x1920` (locked inside 3:4 Blue-V grid safe zone) + Landscape `1920x1080` rendered into `05_work/covers/` after interactive reference-image & base-frame interview.
 
 ## 12. Approval Gate
+
+以下各项是提交前的逐项核对清单。发现分歧时一次只解决一题。全部核实后单独请求本版分镜审批。
 
 - **Confirm every character in Section 8, Section 9, and Section 10 copy tables matches your exact script/wording (0 typos).**
 - **Confirm Video Style, Motion Style, unique `HF-END`, and Music Style match your choices for THIS video.**
 - Confirm **ZERO aspect-ratio stretching (native DAR + uniform scale only)**, **silky animated 2/3-panel cross-orientation layouts** (if used), **100% full-length non-destructive V1 clips (zero physical trimming)**, **strictly decoupled V3 transparent alpha overlays**, and **JianYing-safe transitions**.
 - Confirm slow-motion long-take pacing (1 shot per 1-2 matching sentences), clean shots, shake triage, and unified color grading (including all `灰片` restorations).
 - Confirm BGM plan (Gemini Web Lyria 3 Pro prompt handoff or ChatCut fallback) and Media Copy Manifest (only USED assets copied; workspace paths locked).
-- Reply **Proceed** (or approve `/plan`) to begin selective copying, full-clip native-aspect footage processing, Lyria 3 Pro prompt delivery, standalone alpha HyperFrames rendering, and creating the brand-new ChatCut Desktop project.
+- Explicitly approve this exact storyboard in chat (e.g., **批准这版分镜，开始执行**) to begin selective copying, full-clip native-aspect footage processing, Lyria 3 Pro prompt delivery, standalone alpha HyperFrames rendering, and creating the brand-new ChatCut Desktop project.

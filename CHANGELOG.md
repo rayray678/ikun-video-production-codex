@@ -1,6 +1,14 @@
 # Changelog
 
-All notable updates to the `video-production` Hotel Video Skill are documented in this file.
+本文件记录 `ikun-video-production` 及其上游版本的变更。
+
+## [2.2.0] - 2026-12-31
+
+- Codex 二次开发版统一使用 `ikun-video-production` 名称，在客户端显示为「ikun 酒店短视频制作」，与原作者的技能区分。
+- 统一从 `ikun-video-production/` 加载技能，删除根目录重复入口、旧参考文件及误命名的 `download` 文件。
+- 增加 Codex 界面元数据、ChatCut Desktop MCP 依赖声明和工具预检。缺项停工，预检不接触草稿。
+- 增加分阶段必读清单、内置逐题访谈、六帧拼图审片与逐条记录。用户明确批准本版分镜后才执行。
+- 用项目 `AGENTS.md` 引导读取单店记忆，跨店通用规则独立存放，记忆修改后发送 diff 等待确认。
 
 ## [2.1.1] - 2026-12-28
 
@@ -17,12 +25,12 @@ All notable updates to the `video-production` Hotel Video Skill are documented i
 
 ### Added
 - **JianYing Pro Lossless Transition Handoff**: Strictly bans ChatCut-exclusive / incompatible built-in transitions; uses cross-track `0.4s-0.8s` overlap + opacity fade-in (`0%->100%`) OR clean hard cuts for 1-click JianYing `应用到全部`.
-- **Retained All v2.0.0 Features**: Script-First Interview Branching, Douyin Blue-V Compliant Publishing Copy Pack, and Dual-Orientation Cover Production (`/grill-me` with reference image).
+- **Retained All v2.0.0 Features**: Script-First Interview Branching, Douyin Blue-V Compliant Publishing Copy Pack, and Dual-Orientation Cover Production (cover interview with reference image).
 
 ## [2.0.0] - 2026-12-28
 
 ### Added
-- Added Script-First Interview Branching, Douyin Blue-V Publishing Copy Pack, and Dual-Orientation Cover Production (`/grill-me` with reference image).
+- Added Script-First Interview Branching, Douyin Blue-V Publishing Copy Pack, and Dual-Orientation Cover Production (cover interview with reference image).
 
 ## [1.2.0] - 2026-12-24
 

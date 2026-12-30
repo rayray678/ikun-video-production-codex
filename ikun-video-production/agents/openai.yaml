@@ -1,0 +1,11 @@
+interface:
+  display_name: "ikun 酒店短视频制作"
+  short_description: "用 ChatCut 排轨并交接剪映，制作抖音蓝V发布包和横竖双封面"
+  default_prompt: "请用 $ikun-video-production 制作本期酒店短视频，先预检工具，逐题访谈，等我批准分镜表后再排轨。"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "chatcut_desktop"
+      transport: "stdio"
+      description: "通过 ChatCut Desktop 本地服务新建空白工程、导入素材并编辑多轨时间轴。"

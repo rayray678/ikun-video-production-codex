@@ -1,19 +1,20 @@
 # Hotel Video Discovery Interview Checklist & Fallback Types (ChatCut + JianYing Handoff Edition)
 
-Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview). Ask **one question at a time** (ALWAYS calling `ask_question` with 2-4 choices when available in Antigravity), putting `(Recommended)` first.
+Phase 2 仅在需要时使用末尾的备选分类。Phase 3 按本清单进行内置访谈。对每个未解决的决定单独提问，有结构化工具就用，没有就发纯文本。每次只问一题，选项编号，`1. (Recommended)` 放在最前，允许自填。每题问完立即停下等用户实际回答，禁止合并问题。下列候选项按本期重排，示例不能作为默认答案。
 
 **MANDATORY RULES**:
 1. **Script-First Branching (文案优先)**: ALWAYS ask Question 1 (Script Intake) FIRST. If the user supplies a script, derive video focus directly from the script and **SKIP Question 1b (Hero Selling Points)**. Ask Question 1b ONLY when the video has NO script (pure visual/mood film).
-2. **NEVER-SKIP STYLE RULE**: Items **2 (Video Style)**, **3 (Motion Style)**, **4 (Unique Ending Motion `HF-END`)**, and **5 (Music Style)** MUST ALWAYS be asked directly to the user for EVERY video (unless already specified in the current chat).
+2. **NEVER-SKIP STYLE RULE**: Items **2 (Video Style)**, **3 (Motion Style)**, **4 (Unique Ending Motion `HF-END`)**, and **5 (Music Style)** MUST ALWAYS be asked directly to the user for EVERY video (unless already specified in the current chat). 只认用户在本对话对本条视频逐项明确给出的答案。不得用单店记忆、行业惯例或推荐项代答。
 
 ### 1. `[FIRST QUESTION]` Script Intake (文案优先分支)
 - Ask directly: *"Do you already have a script for this video? (You can paste the script text or drop a file right here, or tell me if this is a no-script pure-visual video.)"*
-  1. **I have a script ready (我有文案，直接发你 / 拖入文件)** (Recommended - agent reads script directly and skips selling-point selection)
+  1. (Recommended) **I have a script ready (我有文案，直接发你 / 拖入文件)**
   2. **No script / pure visual mood film (无文案 / 纯画面氛围视频)** (agent then asks Question 1b)
-- **If Script Provided**: Acknowledge & lock the script verbatim for later `/plan` fact-checking (NEVER silently edit wording), and jump directly to **Question 2**.
+- Wait for the actual script if the user selects the first option without sending it. Do not enter the no-script branch while waiting.
+- **If Script Provided**: Acknowledge & lock the script verbatim for later fact-checking in `storyboard-plan.md` (NEVER silently edit wording), and jump directly to **Question 2**.
 
 ### 1b. Hero Selling Points (ONLY Ask for No-Script Videos)
-- Present verified highlights from `*酒店详情介绍以及卖点*` (enriched by other workspace hotel docs). Ask which **1 to 3 hero selling points** to prioritize and any mandatory on-screen facts.
+- Present verified highlights from `*酒店详情介绍以及卖点*` (enriched by other workspace hotel docs). Ask which **1 to 3 hero selling points** to prioritize. Ask separately about any mandatory on-screen facts.
 
 ### 2. `[ALWAYS ASK]` Video Style, Pacing & JianYing-Safe Transitions (视频风格与剪映无损转场)
 - Directly ask what overall **Video Style (视频风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 2; note smooth slow-motion long takes covering 1-2 sentences per shot):
@@ -37,7 +38,7 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
 ### 4. `[ALWAYS ASK]` Unique Bespoke Ending Motion (`HF-END` 片尾专属动效 - Different Every Video)
 - **HARD RULE**: NEVER skip this question and NEVER repeat/reuse any previous video's ending.
 - Directly ask what **THIS video's unique closing motion** should look like, presenting **3 fresh distinct concepts** rotated from `references/luxury-aesthetic-guide.md` Section 1 (matched to the user's chosen Video & Motion Style) **+ Other / Custom**.
-- Briefly confirm closing details: exact verbatim copy/tagline/CTA, optional logo file, transparent V3 overlay vs. full-frame V2 end-card, and target duration (`3.5s-6.0s`).
+- Confirm closing details one question at a time: exact verbatim copy/tagline/CTA, optional logo file, transparent V3 overlay vs. full-frame V2 end-card, and target duration (`3.5s-6.0s`).
 
 ### 5. `[ALWAYS ASK]` Music Style, Ambient Sound & Gemini Web BGM Handoff (音乐风格)
 - Directly ask what **Music Style (音乐风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 3):
@@ -50,10 +51,10 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
 - Also confirm concisely (one question at a time if unresolved; **NEVER check or ask about `gemini-api` CLI**):
   - **Ambient sound**: Subtle clean natural hotel ambience (`-24 to -30 dB`) vs. mute all raw footage audio.
   - **BGM sourcing & Gemini Pro Quota Gate**:
-    1. **Gemini Web Lyria 3 Pro Prompt Handoff (Recommended, 0 extra API fee)** - Agent outputs a complete tailored Lyria 3 Pro English prompt after `/plan` approval; user generates in Gemini Web using Gemini Pro membership and drops the `.mp3`/`.wav` file into chat; agent copies it into `04_audio_bgm/`.
+    1. **Gemini Web Lyria 3 Pro Prompt Handoff (Recommended, 0 extra API fee)** - Agent outputs a complete tailored Lyria 3 Pro English prompt after explicit approval of `storyboard-plan.md`; user generates in Gemini Web using Gemini Pro membership and drops the `.mp3`/`.wav` file into chat; agent copies it into `04_audio_bgm/`.
     2. **User supplies existing BGM file** (drop in chat or `04_audio_bgm/`).
     3. **ChatCut Desktop built-in BGM** matching the chosen Music Style (0 cloud credits).
-  - When Option 1 (Gemini Web Lyria 3 Pro) is selected, **ALWAYS ask remaining Gemini Pro web AI music quota**, state estimated usage (e.g., 1 full track + 1 reroll), and confirm **ChatCut Desktop built-in BGM** fallback matching the chosen Music Style if quota is exhausted.
+  - When Option 1 (Gemini Web Lyria 3 Pro) is selected, **ALWAYS ask remaining Gemini Pro web AI music quota**, state estimated usage (e.g., 1 full track + 1 reroll), and separately confirm **ChatCut Desktop built-in BGM** fallback matching the chosen Music Style if quota is exhausted.
 
 ### 6. Unified Color Grading Style & Log ("灰片") Check
 - Pick **one unified color look** (all Log/flat "灰片" clips restored first, then matched across every shot):
@@ -76,9 +77,9 @@ Use during Phase 2 (fallback only) and Phase 3 (`/grill-me` Discovery Interview)
   4. **Strict Same-Orientation Only (仅用同方向素材，缺片直接暂停补素材)**
 - Chat-direct drop for voiceover and candidate clips (only USED clips copied to `03_footage/` after approval; workspace paths locked anti-offline).
 - Standalone audio (Recommended) vs. embedded VO; silence trimming preference.
-- Missing-shot policy: **Proactively pause and ask the user to drop missing clips into chat before finalizing `/plan`** (Recommended) vs. HyperFrames card / AI B-roll.
+- Missing-shot policy: **Proactively pause and ask the user to drop missing clips into chat before finalizing `storyboard-plan.md`** (Recommended) vs. HyperFrames card / AI B-roll.
 
-*(Note: Dual-Orientation 9:16 & 16:9 Cover Production runs its own dedicated `/grill-me` interview in Phase 6A AFTER video assembly so real color-graded frames from the finished footage can be chosen.)*
+*(Note: Dual-Orientation 9:16 & 16:9 Cover Production runs its own dedicated built-in interview in Phase 6A AFTER video assembly so real color-graded frames from the finished footage can be chosen.)*
 
 ---
 

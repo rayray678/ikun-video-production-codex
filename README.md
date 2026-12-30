@@ -1,8 +1,34 @@
-# Hotel Video Production Skill (`video-production` v2.1.1 — ChatCut 排轨 + 剪映无损交接全功能版)
+# ikun 酒店短视频制作 · Codex 版
 
-面向 **Google Antigravity**、**OpenAI Codex** 与 **WorkBuddy 桌面端** 的酒店短视频全流程交互式编排 Skill。采用 **ChatCut Desktop MCP** 后台独立排轨（不抢占剪映窗口、支持在剪映手动精修其他草稿），结合本地 **HyperFrames** 与 **FFmpeg**，实现从项目建档、文案优先访谈、看片选镜、防抖调色、透明动效渲染、剪映无损转场排轨，到 **紧扣本期内容的抖音蓝V合规发布包** 与 **竖屏+横屏双画幅封面制作** 的完整闭环。
+`ikun-video-production` 用于酒店实拍短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包和竖屏＋横屏双封面。排轨使用本机 **ChatCut Desktop MCP**，可同时在剪映中手动精修其他草稿。
 
-## v2.1.1 核心能力与硬性规范
+本项目是基于 [zhangdongxu529/my-video-skills v2.1.1](https://github.com/zhangdongxu529/my-video-skills/tree/4620d605ee70032a6f9ce1cd1eeae714da358ea1) 的 Codex 二次开发版。自 v2.2.0 起，使用独立名称 `ikun-video-production`，客户端显示为「ikun 酒店短视频制作」。详见 [版本记录](CHANGELOG.md)。
+
+## 在 Codex 中使用
+
+1. 将本仓库的 [ikun-video-production/](ikun-video-production/) **整目录**放到 `~/.agents/skills/ikun-video-production/`（Windows 为 `%USERPROFILE%\.agents\skills\ikun-video-production\`）。检查入口是 `ikun-video-production/SKILL.md`，并保留同级的 `agents/` 和 `references/`。避免同时安装多个同名副本。
+2. 在酒店项目工作区新开 Codex 对话，输入下面的请求。制作项目和技能仓库分开放置。
+
+   > 请用 `$ikun-video-production` 制作本期酒店短视频，先预检工具，再逐题访谈。
+
+3. Phase 0 会列出实测结果。缺项时先按下表修复，重开会话再预检。详细步骤见 [工具预检](ikun-video-production/references/tool-preflight.md)。
+
+| 工具 | 准备方法 |
+| --- | --- |
+| [ChatCut Desktop](https://chatcut.io/docs/agent-plugin) | 安装、登录，在「这台电脑上的 Agent」确认 Codex 已连接。新会话须能发现 `chatcut_desktop` 本地工具。 |
+| [FFmpeg 与 FFprobe](https://ffmpeg.org/download.html) | 使用包含 libvidstab 的完整版本，`ffmpeg -filters` 须同时列出 `vidstabdetect` 和 `vidstabtransform`。 |
+| [Node.js](https://nodejs.org/en/download) | 安装满足 HyperFrames 要求的 LTS 版本，确认 Node.js、npm、npx 可运行。 |
+| [HyperFrames](https://hyperframes.heygen.com/guides/with-codex) | 执行 `npx hyperframes skills update`，核实 `~/.agents/skills/hyperframes/SKILL.md` 可读。 |
+
+## 审批与记忆
+
+- 每个阶段开始前会完整读取路由表指定的文件并列出已读清单。内置访谈每次只问一题，等待作答后继续。
+- 每条候选素材按时长的 10%、25%、45%、65%、85%、95% 抽帧，检查拼图和每张图，输出逐条审片记录。看不清就标「不确定」并询问。
+- 分镜写入 `05_work/storyboard-plan.md` 后，在对话中发出完整分镜表并停下。明确批准当前版后才会复制选用素材、处理底片、渲染和排轨。排轨验收后交付发布包，另做封面访谈。
+- 项目根目录的 `AGENTS.md` 指向 `.agents/rules/video-revision-memory.md`。从该项目根目录打开后续对话，Phase 2 仍会显式读取单店记忆并报告要点。仅跨酒店通用规则写入 `~/.codex/AGENTS.md`。记忆修改后展示实际 diff，等你确认。
+- Codex 的加载方式见 [技能目录和元数据](https://developers.openai.com/codex/skills/) 与 [AGENTS.md](https://developers.openai.com/codex/guides/agents-md/)。`agents/openai.yaml` 声明所需的本地 MCP，服务连接由 ChatCut Desktop 注册。
+
+## 核心能力与硬性规范
 
 - **ChatCut 排轨 + 剪映专业版无损交接（不抢剪映窗口、导出 0 丢转场）**：
   - 由本地 `chatcut_desktop` MCP 新建全新空白工程（严禁列举、打开、克隆或参考任何其他草稿），方便你同时在剪映里手动修改其他草稿互不冲突。
@@ -15,55 +41,32 @@
 - **100% 逐字零错别字锁死**：ChatCut 字幕、HyperFrames 动效、片尾与封面文案强制逐字对齐用户确认文案，交付前字符级比对。
 - **慢运镜长镜头友好 + 抖动三级评估 + 灰片还原**：支持 1 句 1 镜或同场景连续 2 句共用 1 个慢运镜长镜头；自动识别灰片（Log/HLG）先还原 Rec.709 再全片统一调色。
 - **抖音蓝V专属发布包（100% 紧扣本期视频内容，严禁货不对板）**：视频排轨验收后自动输出 3 版侧重不同的视频标题、5–8 个分层 `#话题标签` 与 1 条置顶评论引导话术，**强制逐条核对仅基于本期视频真实画面与旁白（绝不把酒店资料里本期未出镜的设施塞进标题）**，同时过滤广告法极限违禁词，并存档至 `05_work/publish-copy.md`。
-- **竖屏 + 横屏双画幅封面制作（独立 `/grill-me` + 支持参考图）**：成片排轨完成后自动触发一轮封面 `/grill-me` 访谈，支持丢入参考图复刻版式质感，支持从已调色成片抽真实高清帧或用实拍图；封面标题同样强制紧扣本期画面内容、零错字、零拉伸，同时输出 `1080×1920`（严格锁定居中 `3:4` 抖音蓝V主页安全区）与独立横屏构图的 `1920×1080` 高清 PNG 至 `05_work/covers/`。
+- **竖屏 + 横屏双画幅封面制作（内置独立访谈 + 支持参考图）**：成片排轨完成后自动触发一轮封面访谈，支持丢入参考图复刻版式质感，支持从已调色成片抽真实高清帧或用实拍图；封面标题同样强制紧扣本期画面内容、零错字、零拉伸，同时输出 `1080×1920`（严格锁定居中 `3:4` 抖音蓝V主页安全区）与独立横屏构图的 `1920×1080` 高清 PNG 至 `05_work/covers/`。
 - **BGM 零 API 费衔接 + 防脱机 + 单店记忆隔离**：默认输出 Gemini 网页版 **Lyria 3 Pro** 英文提示词（不依赖 `gemini-api` CLI），额度耗尽自动切换 ChatCut 内置同风格曲库；只复制用到的素材进工作区；单店记忆隔离于 `.agents/rules/video-revision-memory.md`。
 
-## 仓库目录结构
+## 仓库目录
 
 ```text
 .
-├── README.md                                  # 项目说明、安装与多端更新指南
-├── CHANGELOG.md                               # 版本更新日志
-├── .gitignore                                 # 防止误传酒店资料、大体积素材、封面成品与单店记忆
-└── video-production/                          # 核心 Skill 目录（共 7 个文件）
-    ├── SKILL.md                               # 主流程编排与全局铁律
+├── README.md
+├── CHANGELOG.md
+└── ikun-video-production/
+    ├── SKILL.md
+    ├── agents/
+    │   └── openai.yaml
     └── references/
-        ├── interview-checklist.md             # 文案优先 /grill-me 访谈清单与兜底类型
-        ├── luxury-aesthetic-guide.md          # 多风格手册 + 跨方向丝滑分屏动效设计规范
-        ├── footage-and-color-guide.md         # 审片、防拉伸、分屏、全片不裁、防抖、灰片调色与剪映安全转场
-        ├── storyboard-template.md             # /plan 分镜与 ChatCut 多轨软裁模板
-        ├── publish-and-cover-guide.md         # 抖音蓝V合规发布包（严禁货不对板）+ 双画幅封面规范
-        └── workspace-memory-template.md       # 单店工作区记忆初始化模板
+        ├── tool-preflight.md
+        ├── interview-checklist.md
+        ├── luxury-aesthetic-guide.md
+        ├── footage-and-color-guide.md
+        ├── storyboard-template.md
+        ├── publish-and-cover-guide.md
+        └── workspace-memory-template.md
 ```
 
-## 本机环境依赖
+## 更新与回退
 
-使用本 Skill 需在本地电脑准备好以下 4 项工具：
-
-1. **FFmpeg & FFprobe**（支持 `libvidstab`）：用于抽帧审片、全片防抖、慢放、灰片还原与封面抽帧。
-2. **Node.js (LTS)**：用于运行 HyperFrames 动效引擎。
-3. **HyperFrames**：执行 `npx hyperframes skills update` 安装核心技能。
-4. **ChatCut Desktop**：登录桌面端，并在侧边栏「这台电脑上的 Agent」中连接对应客户端（Antigravity / Codex / WorkBuddy）。如需精修，可直接通过 ChatCut 的 **Export → Project → 剪映专业版** 免费导出可编辑草稿。
-
-## 各客户端安装与目录位置
-
-将仓库中的 `video-production/` 文件夹放置或导入到对应客户端的技能目录后，重启客户端（或新开对话）即可生效：
-
-| 客户端 | 全局 Skill 目标路径 / 导入方式 | 启动方式 |
-| :--- | :--- | :--- |
-| **Google Antigravity** | `~/.gemini/config/skills/video-production/` | `/grill-me /video-production 开始制作一条新视频` |
-| **OpenAI Codex** | `~/.agents/skills/video-production/`（旧版兼顾 `~/.codex/skills/`） | 桌面端 `@Video Production` / CLI `$video-production` |
-| **WorkBuddy 桌面端** | 左侧「技能 → 导入本地技能包」导入 `video-production` 文件夹或 ZIP | 挂载 `video-production` 后发「开始制作一条新视频」 |
-
-## 其他电脑如何让 Agent 从 GitHub 直接更新
-
-> **注意**：若仓库为 **Public（公开）**，可直接用下面指令让 Agent 拉取更新；若仓库为 **Private（私有）**，请先在浏览器打开 `https://github.com/zhangdongxu529/my-video-skills` 点击绿色 **Code → Download ZIP** 下载到本地，再交给 Agent 或导入 WorkBuddy。
-
-把下面这句直接发给其他电脑上的 Agent 即可：
-
-```text
-请从我的 GitHub 仓库 https://github.com/zhangdongxu529/my-video-skills （或源码包 https://github.com/zhangdongxu529/my-video-skills/archive/refs/heads/main.zip ）下载最新版的 video-production 文件夹（包含 SKILL.md 和 references/ 全部 7 个文件），覆盖更新到本机当前客户端使用的 video-production 技能目录中；更新完成后列出各文件字节大小给我核对。
-```
+从本私库的 `main` 分支获取更新。需要复现首次适配版本时，选择 `v2.2.0` 标签。按提交记录或标签选定版本，备份现有本地改动后，整体更新技能目录，避免混用不同版本的主文件和参考文件。新开会话核对预检结果。需要回退时，从历史提交中取出对应的 `ikun-video-production/` 目录重新安装。
 
 ## 隐私与安全提醒
 

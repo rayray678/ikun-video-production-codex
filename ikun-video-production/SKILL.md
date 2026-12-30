@@ -1,15 +1,33 @@
 ---
-name: video-production
-description: Global interactive hotel video orchestrator for Antigravity, Codex, and WorkBuddy powered by ChatCut Desktop MCP, HyperFrames, and FFmpeg (with lossless JianYing Pro draft handoff). Scaffolds folders and single-hotel memory, discovers hotel docs, runs a script-first /grill-me interview (uses script directly when provided; asks selling points only for no-script videos; ALWAYS asks fresh for video/motion/HF-END/music styles, color look, slow-motion long takes, and Gemini Web AI music quota), checks rotated orientation and NEVER stretches aspect ratios (designs animated 2/3-panel collages), NEVER physically trims footage (100% full clip preserved), keeps HyperFrames overlays decoupled on alpha V3 tracks, restores Log/flat ("灰片") clips, enforces 100% verbatim zero-typo copy, builds a brand-new ChatCut project ready for JianYing Pro export, outputs a content-matched Douyin Blue-V copy pack, runs a /grill-me cover workflow (with reference image) for 9:16 + 16:9 covers, and guides /learn.
+name: ikun-video-production
+description: "酒店短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包、双画幅封面（竖屏和横屏）。适用于用酒店实拍素材制作新片，或继续本期酒店视频的审片、交付与修改。不用于非酒店视频、纯软件答疑、通用转码或与本期视频无关的文案和海报。"
 ---
 
-# Video Production Orchestrator (ChatCut Desktop + JianYing Pro Handoff Edition)
+# ikun 酒店短视频制作 · Codex
 
-Hotel video workflow for **ChatCut Desktop MCP** (with lossless **JianYing Pro** handoff): folder setup, hotel doc discovery, script-first `/grill-me` (4 fresh styles), visual & orientation screening, `/plan`, anti-offline copy, full-length native-aspect processing (animated multi-panel collages), Lyria 3 Pro BGM handoff, decoupled alpha HyperFrames, brand-new **ChatCut** assembly (JianYing-safe transitions), **content-matched Douyin Blue-V copy pack**, **9:16 + 16:9 covers**, and `/learn`.
+## 各阶段必读文件
+
+每个 Phase 开始前，按下表从本技能目录**完整读取**该行所有文件，随后在回复里逐个列明「Phase 编号、已读文件路径」，再做本阶段工作。Phase 6 分 6A、6B 两次执行。跨阶段重复出现的文件也要重读。换会话、上下文压缩、文件更新或返工回到某阶段时，重新读取并汇报。禁止凭摘要、旧对话、记忆或只读局部章节执行。文件缺失、无法打开或输出截断时，补读至完整再继续，无法补齐就停下说明。
+
+| Phase | 开始前完整读取的文件 |
+| --- | --- |
+| 0 工具预检 | `references/tool-preflight.md` |
+| 1 建档 | `references/workspace-memory-template.md` |
+| 2 单店记忆与资料 | `references/workspace-memory-template.md`、`references/interview-checklist.md` |
+| 3 内置访谈 | `references/interview-checklist.md`、`references/luxury-aesthetic-guide.md` |
+| 4 审片与分镜审批 | `references/tool-preflight.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/storyboard-template.md` |
+| 5 执行与发布包 | `references/storyboard-template.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/publish-and-cover-guide.md` |
+| 6A 内置封面访谈与双封面 | `references/publish-and-cover-guide.md`、`references/luxury-aesthetic-guide.md` |
+| 6B 返修与记忆 | `references/workspace-memory-template.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/storyboard-template.md`、`references/publish-and-cover-guide.md` |
+
+## 逐题交互
+
+- 全流程有结构化提问工具就用，每次调用只传一道题。没有工具就用纯文本。两种方式都给选项编号，将推荐项排第一并标记 `1. (Recommended)`，允许用户自填。按参考文件选取适合本期的候选项，工具自带自由输入时无需重复添加自定义按钮。
+- **问完立即停下，等用户实际回答后才能继续。** 即使工具异步返回也必须等待。禁止合并提问、连续发题、边等边做、把超时或预选项当成答案。一个条目包含多个决定时拆开问。参考文件中的列表是候选库，不整表发给用户。
+- Phase 3 和 Phase 6A 的访谈均由本技能直接主持，无需外部访谈技能。四大风格必须每条视频逐一直接确认。只有在本次对话中已直问并得到本条视频的明确答复时才记为已答。用户预先给出的风格放在对应题中逐项确认。只说「按上次」「你定」或只给参考图时，仍要逐项提出具体选择并等确认，禁止推断。
 
 ## Core Rules
 
-- **Interactive First (Force Question Card)**: Ask **one question at a time**, putting `(Recommended)` first. Whenever `ask_question` is available (Antigravity), MUST call `ask_question` with 2-4 choices (even for folder naming/open questions; user can use Other) instead of plain chat text.
 - **Script-First Branching (有文案直接看文案，无文案才问卖点)**: In Phase 3, ALWAYS ask for the script FIRST. If provided, derive focus directly from it (cross-checking hotel docs without silent edits) and **SKIP asking selling points**. Ask for 1-3 hero selling points ONLY for no-script visual videos.
 - **Ask Every Style Directly (四大风格每条直问，绝不写死)**: NEVER hardcode a fixed aesthetic. In Phase 3, **ALWAYS ask directly for EVERY video** (NEVER skip even if memory exists, unless already stated in this chat): (1) **Video Style**, (2) **Motion & Caption Style**, (3) **Unique Bespoke Ending (`HF-END`, different every video)**, (4) **Music Style & Soundscape**. Use `references/luxury-aesthetic-guide.md` as a multi-style playbook (apply Ultra-Luxury bar ONLY when chosen).
 - **ZERO Stretching + Animated Cross-Orientation Multi-Panel (严禁拉伸 + 跨方向分屏动效)**:
@@ -18,50 +36,66 @@ Hotel video workflow for **ChatCut Desktop MCP** (with lossless **JianYing Pro**
 - **ZERO Physical Clip Trimming (无论多长一律全片不裁)**: NEVER use `-ss`, `-t`, `-to`, `trim`, or `atrim` in `05_work/processed-footage/`, regardless of clip length or shaky head/tail! Export **100% full original duration**. ALL cutting & steady-window selection MUST happen **non-destructively on ChatCut V1** so handles drag out freely in BOTH ChatCut and exported JianYing Pro drafts.
 - **Strict Track Decoupling (动效与底片绝对分离)**: NEVER embed V1 footage in HyperFrames (`<video>` baked in) and NEVER burn overlays onto V1 via `ffmpeg overlay`/`drawtext`! Export every overlay (openers, titles, badges, multi-panel hairline dividers, transparent `HF-END`) as **standalone transparent-alpha ProRes 4444 `.mov` (`yuva444p10le`)** on **Track V3** (exports free to JianYing Pro with 0 AI-motion paywall!). Pure opaque full-frame cards go on **Track V2**. Editing/replacing ANY V1 clip MUST leave V3/V2 intact.
 - **JianYing Pro Lossless Handoff (防导出剪映丢转场)**: **BAN incompatible ChatCut-exclusive transitions**! For dissolves, use **Cross-Track `0.4s-0.8s` Overlap + Opacity Fade-In (`0%->100%`)** (100% lossless in JianYing), OR **Clean Hard Cuts** on V1 for 1-click JianYing `应用到全部`.
-- **Strict Verbatim Text Lock (一字不差、零错别字)**: EVERY ChatCut subtitle, HyperFrames string, AND Cover text MUST match `01_script/` (or user-confirmed copy) **100% character-for-character**. **NEVER trust raw ASR** - overwrite every caption directly from `01_script/` verbatim (line breaks only). Flag script vs. hotel-doc conflicts in `/plan`; NEVER silently edit wording. Character-diff all strings before delivery until **0 typos / 0 deviations** remain.
-- **Fresh Design Mandate & Scoped Memory**: NEVER **list**, open, clone, or reference other ChatCut drafts or prior HyperFrames code. Always create a **brand-new empty local ChatCut project**. Honor factual rules in `.agents/rules/video-revision-memory.md` (and `~/.gemini/config/rules/hotel-video-common.md`), NEVER inheriting old drafts or fixed style defaults.
-- **Hotel Knowledge & Visual-First Screening**: Discover `*视频类型分类*`, `*酒店详情介绍以及卖点*`, and all other workspace hotel docs alongside `01_script/`. Visually inspect frames across the FULL clip (`chatcut-visual-analysis` / multimodal video / `ffmpeg` frames) + `ffprobe` metadata before mapping shots.
+- **Strict Verbatim Text Lock (一字不差、零错别字)**: EVERY ChatCut subtitle, HyperFrames string, AND Cover text MUST match `01_script/` (or user-confirmed copy) **100% character-for-character**. **NEVER trust raw ASR** - overwrite every caption directly from `01_script/` verbatim (line breaks only). Flag script vs. hotel-doc conflicts in `storyboard-plan.md`; NEVER silently edit wording. Character-diff all strings before delivery until **0 typos / 0 deviations** remain.
+- **Fresh Design Mandate & Scoped Memory**: NEVER **list**, open, clone, or reference other ChatCut drafts or prior HyperFrames code. Always create a **brand-new empty local ChatCut project**. Honor factual rules in `.agents/rules/video-revision-memory.md` (and `~/.codex/AGENTS.md`), NEVER inheriting old drafts or fixed style defaults.
+- **Hotel Knowledge & Visual-First Screening**: Discover `*视频类型分类*`, `*酒店详情介绍以及卖点*`, and all other workspace hotel docs alongside `01_script/`. Visually inspect frames across the FULL clip (`ffmpeg` contact sheet + individual frames) + `ffprobe` metadata before mapping shots.
 - **Slow-Motion Long Takes + 3-Tier Shake Salvage**: Prefer **1 steady slow-motion shot per 1-2 matching sentences (6s-12s+)** without choppy cuts, keeping smooth slow camera movement across V1 (unless user approves an exception like talking-head). (1) `Partial Stable`: keep 100% full clip, soft-trim on ChatCut V1; (2) fixable shake: full-clip stabilize (ChatCut native or `ffmpeg` `vidstab`) + QA; (3) reject ONLY unsalvageable or still-shaky/warped clips.
 - **Strict Script-to-Visual Match & Missing-Shot Gate**: Every beat must match narration visually (span 2 sentences ONLY when BOTH fit). If any line lacks usable clips, **pause and ask the user** to drop missing clips into chat.
-- **Unified Color Grading & Zero "灰片"**: Ask color look in `/grill-me`. Detect ALL Log/flat/HLG ("灰片") clips; restore Rec.709 first (full clip, native aspect), then unify exposure/WB/tone across V1 (tightly matching paired multi-panel clips) with contact-sheet QA.
+- **Unified Color Grading & Zero "灰片"**: Ask color look in the Phase 3 interview. Detect ALL Log/flat/HLG ("灰片") clips; restore Rec.709 first (full clip, native aspect), then unify exposure/WB/tone across V1 (tightly matching paired multi-panel clips) with contact-sheet QA.
 - **Anti-Offline Workspace Copy**: Inspect chat-dropped clips read-only during planning, then **COPY (never move) ONLY USED assets** into `<project-folder>/03_footage/` (`02_voiceover/`, `04_audio_bgm/`, `01_script/`). Import workspace paths inside `<project-folder>/` ONLY so ChatCut and exported JianYing drafts never go offline.
-- **BGM via Gemini Web Lyria 3 Pro Handoff (Zero `gemini-api` CLI)**: **NEVER check/ask about `gemini-api` CLI**. Ask Gemini Pro web quota & estimated usage -> after `/plan` approval, output a **ready-to-paste Lyria 3 Pro prompt** -> user drops `.mp3`/`.wav` in chat -> COPY into `04_audio_bgm/` -> import to ChatCut A2. Fallback: **ChatCut Desktop built-in BGM** matching chosen Music Style or user BGM.
-- **No Premature Execution & Zero Surprise Credits**: Never copy bulk media, process video, render HyperFrames, or touch ChatCut before `/plan` approval. Use **ChatCut Desktop MCP (`chatcut_desktop`)** + HyperFrames only (no Remotion; 0 ChatCut cloud credits by default). Never modify/move originals outside `<project-folder>/`.
+- **BGM via Gemini Web Lyria 3 Pro Handoff (Zero `gemini-api` CLI)**: **NEVER check/ask about `gemini-api` CLI**. Ask Gemini Pro web quota & estimated usage -> after explicit user approval of `storyboard-plan.md`, output a **ready-to-paste Lyria 3 Pro prompt** -> user drops `.mp3`/`.wav` in chat -> COPY into `04_audio_bgm/` -> import to ChatCut A2. Fallback: **ChatCut Desktop built-in BGM** matching chosen Music Style or user BGM.
+- **No Premature Execution & Zero Surprise Credits**: Never copy bulk media, process video, render HyperFrames, or interact with any ChatCut project before explicit user approval of `storyboard-plan.md`. Use **ChatCut Desktop MCP (`chatcut_desktop`)** + HyperFrames only (no Remotion; 0 ChatCut cloud credits by default). Never modify/move originals outside `<project-folder>/`.
+
+## Phase 0 工具预检（必须先通过）
+
+开工或接续先按 `references/tool-preflight.md` 实测 `chatcut_desktop` MCP、`ffmpeg` / `ffprobe`（libvidstab 两个滤镜）、Node.js 和 `~/.agents/skills/hyperframes/SKILL.md`。只检查工具可用性，绝不触碰任何 ChatCut 草稿。任一项缺失或无法验证，列明缺什么、怎么安装或修复，**立即停止**。不得建项目、手写替代、降级开工或假装已排轨。修复后全部复检通过才可继续。
 
 ## Phase 1: Project Folder Naming & Workspace Memory Auto-Init
 
-1. Ask project folder name (via `ask_question` when available, offering 2-3 `YYYYMMDD-topic-name` options + Other).
+1. Ask project folder name (offer 2-3 `YYYYMMDD-topic-name` options + Other).
 2. Sanitize illegal path characters and create:
 
 ```text
 <project-folder>/
+├── AGENTS.md
+├── .agents/rules/video-revision-memory.md
 ├── 01_script/
 ├── 02_voiceover/
 ├── 03_footage/
 ├── 04_audio_bgm/
 └── 05_work/
+    ├── _inspect/
     ├── hyperframes-assets/
     ├── processed-footage/
     └── covers/
 ```
 
-3. **Auto-Init Memory**: Create `.agents/rules/video-revision-memory.md` from `references/workspace-memory-template.md` if absent. Verify dirs and report paths.
+3. 先定位当前酒店项目工作区的单店记忆（默认 `<project-folder>/.agents/rules/video-revision-memory.md`）。若用户已为同一酒店指定共享工作区，复用该工作区已有的单店记忆。无法确认归属时先问用户。确认该店尚无记忆文件时，按 `references/workspace-memory-template.md` 创建。已存在就保留原文。这里的项目根目录是当前酒店视频的工作目录，禁止把单店记录写进技能安装目录、其他酒店目录或全局文件。
+4. 同步创建或更新 `<project-folder>/AGENTS.md`。用以下标记定位，只追加一次或原位更新标记内的内容，保留其他指令。下方示例使用默认路径，复用同店记忆时改为指向该文件的实际相对路径，后续读写均使用同一文件。核实目录和两个文件，回复实际路径。
+
+```markdown
+<!-- ikun-video-production:begin -->
+制作或接续本项目的酒店视频前，必须先完整读取本目录下的 `.agents/rules/video-revision-memory.md`，向用户汇报生效要点。文件缺失或不可读时先报告并修复。不得把单店偏好用于其他酒店，每条视频都要逐一询问四大风格。
+<!-- ikun-video-production:end -->
+```
+
+Codex 在会话启动时发现指令。后续从本项目根目录打开新会话。若同级 `AGENTS.override.md` 覆盖了入口，提醒用户。本次新写入的入口可能尚未自动生效，必须执行 Phase 2。接续项目时，预检后先显式读项目入口和单店文件并汇报，再恢复已核实的进度和待答问题。
 
 ## Phase 2: Workspace Memory & Full Hotel Knowledge Discovery
 
-1. Read `.agents/rules/video-revision-memory.md` and note active global craft rules.
-2. Scan workspace recursively, **EXCLUDING**: `.agents/`, `.agent/`, `.git/`, `node_modules/`, lock files (`~$*`), folders containing `05_work/`, and standalone video drafts. Bucket into `*视频类型分类*`, `*酒店详情介绍以及卖点*`, and all other hotel docs (brand manuals, room tables, menus, guides, FAQs, logos).
+1. **首先显式打开并通读** `<project-folder>/AGENTS.md` 和它指向的 `.agents/rules/video-revision-memory.md`。即使已自动加载也必须读实际文件，禁止拿模板代替。先向用户汇报路径、品牌与封面规范、话术禁忌、调色和混音等生效要点，新模板明确报「暂无单店记录」。区分单店与全局规则，后者放在 `~/.codex/AGENTS.md` 的酒店视频通用段（定制 `CODEX_HOME` 时以其为准）。缺失或无法读取单店文件时停止，回到 Phase 1 修复。
+2. Scan workspace recursively, **EXCLUDING**: `.agents/`, `.agent/`, `.git/`, `node_modules/`, lock files (`~$*`), other project folders containing `05_work/`, the current `05_work/` output tree (keep the current project’s source docs in scope), and standalone video drafts. Bucket into `*视频类型分类*`, `*酒店详情介绍以及卖点*`, and all other hotel docs (brand manuals, room tables, menus, guides, FAQs, logos).
 3. Resolution: 1 match -> auto-read; multiple -> newest first `(Recommended)`, ask user; 0 matches -> ask path or fallback types (also check files containing both `酒店` and `卖点`). Read text directly; parse `.docx`/`.xlsx`/`.pdf` via tools/Python.
 4. List loaded docs + memory status, present exact video types from `*视频类型分类*` as numbered options (plus `Custom`), and ask which type to produce.
 
-## Phase 3: Script-First `/grill-me` Interview (Ask Every Style Fresh)
+## Phase 3: Script-First Interview (内置访谈，每条直问四大风格)
 
 Read `references/interview-checklist.md` and `references/luxury-aesthetic-guide.md`.
 
 1. **Inherit Facts First**: Summarize standing rules from `*视频类型分类*`, verified hotel facts, and `.agents/rules/video-revision-memory.md`.
-2. **Ask One Question at a Time** (`ask_question` when available). **Script FIRST, then 4 `[ALWAYS ASK]` items**:
+2. **Ask One Question at a Time**. 文案优先，依次问四大风格。每个子问题单独问，得到答复后才能进入下一题。
    - **Q1. Script Intake First (文案优先)**: Ask if user has a script (paste or drop file) OR if this is a no-script visual video.
-     - *If script provided*: Lock focus directly from the script, cross-check hotel facts (flag discrepancies in `/plan`), and **SKIP selling-point selection**.
+     - *If script provided*: Lock focus directly from the script, cross-check hotel facts (flag discrepancies in `storyboard-plan.md`), and **SKIP selling-point selection**.
      - *If NO script*: **Q1b** - Present verified highlights from `*酒店详情介绍以及卖点*` and ask which 1-3 hero selling points to prioritize.
    - **`[ALWAYS ASK]` Video Style & Pacing**: Vibe, long-take pacing (1-2 sentences/shot), and JianYing-safe transition style (clean hard cuts for 1-click JianYing `应用到全部`, OR lossless cross-track opacity dissolves; 3-4 options + Custom).
    - **`[ALWAYS ASK]` Motion & Caption Style**: HyperFrames motion style, energy, density, and subtitle look (3-4 options + Custom; 100% verbatim; decoupled alpha V3).
@@ -70,21 +104,26 @@ Read `references/interview-checklist.md` and `references/luxury-aesthetic-guide.
    - **Color Grading & Log ("灰片") Check**: 4 unified looks (+ Custom / `.cube` LUT) and Log/HLG/flat check.
    - **Slow-Motion, Long-Take & Shake Handling**: Confirm smooth slow-mo + long-take pacing + 3-tier shake salvage (100% full-length clips preserved).
    - **Specs, Cross-Orientation Multi-Panel & Intake**: Aspect ratio (`9:16` vs `16:9`), platform (default Douyin Blue-V), fps, cross-orientation (**Animated 2/3-Panel Collage (Recommended)** vs. Uniform Crop vs. Blurred-BG Fit vs. Same-Orientation Only), VO type, silence trimming, and missing-shot pause policy.
-3. Save confirmed brief to `<project-folder>/05_work/project-brief.md`.
+3. Save confirmed brief to `<project-folder>/05_work/project-brief.md`. 四项风格分别记录用户本期的明确答复，任何一项未确认都停在访谈，不准进入审片和制作。
 
-## Phase 4: Visual Audit, Missing-Shot Gate & Fresh `/plan` Storyboard
+## Phase 4: Visual Audit, Missing-Shot Gate & Storyboard Approval
 
 Read `references/footage-and-color-guide.md`, `references/luxury-aesthetic-guide.md`, and `references/storyboard-template.md`.
 
 1. **Media Intake**: Prompt user to drop VO, candidate clips, optional BGM/logo (and script if not yet supplied) in chat or project folders. Wait for confirmation.
 2. **Deep Visual & Technical Inspection (Read-Only)**:
    - Record path, resolution, **true rotated orientation (`9:16` vs `16:9`, checking `rotation` side_data + `SAR`/`DAR`)**, fps, duration, color metadata (`ffprobe`).
-   - **Inspect frames across the FULL clip** (`chatcut-visual-analysis` / multimodal video / `ffmpeg` frames). Log visual content, composition (`A/B/C`, horizon tilt), orientation & 2/3-panel potential, stability (`Smooth Slow`, `Smooth Fast`, `Partial Stable` with ChatCut soft-trim window, `Shaky - Try Stabilize`, `Unsalvageable Shake`), slow-mo usable duration (**6s-12s+ long takes**), and color/`灰片` status.
-   - Cross-check script vs. hotel docs: flag typos/mismatches for user decision; NEVER silently edit wording. Verify `chatcut_desktop` MCP, `/hyperframes`, and `ffmpeg`/`ffprobe` (do NOT check `gemini-api` CLI).
+   - **全片抽帧审片**。按 `references/footage-and-color-guide.md` 对每条候选片用 `ffmpeg` 在 **10% / 25% / 45% / 65% / 85% / 95%** 抽帧拼 contact sheet，打开拼图并逐张看原帧。逐条写入 `05_work/_inspect/footage-audit.md`，在聊天中输出每条记录（内容、真实方向、构图、抖动等级、灰片与否、可用时长）。看不清或无法核实就标「不确定」，停下逐题问用户，禁止按文件名猜画面。
+   - Log visual content, composition (`A/B/C`, horizon tilt), orientation & 2/3-panel potential, stability (`Smooth Slow`, `Smooth Fast`, `Partial Stable` with ChatCut soft-trim window, `Shaky - Try Stabilize`, `Unsalvageable Shake`), slow-mo usable duration (**6s-12s+ long takes**), and color/`灰片` status.
+   - Cross-check script vs. hotel docs: flag typos/mismatches for user decision; NEVER silently edit wording. Recheck tool availability per `references/tool-preflight.md` (do NOT check `gemini-api` CLI).
 3. **Script-to-Visual Mapping & Missing-Shot Gate**: Align VO to `01_script/` verbatim (or visual beats for no-script). Prefer same-orientation clips; group 2-3 cohesive cross-orientation clips into animated multi-panel layouts with decoupled V3 hairline dividers, OR Uniform Crop / Blurred-BG Fit; NEVER stretch. Map 1 shot/collage per 1-2 matching sentences; reserve tail room for `HF-END`. If ANY beat lacks usable clips: **STOP**, output a **Missing Shots Request Table**, and ask user to drop replacement clips.
-4. **Build Fresh `/plan` Storyboard**: Save `<project-folder>/05_work/storyboard-plan.md` covering Style Anchor, `HF-END`, Verbatim Copy, Zero-Stretch & Multi-Panel Plan, Full-Length & Alpha Plan, JianYing-Safe Transition Plan, Missing-Shot Summary, BGM Plan, Media Copy Manifest, and Storyboard. Present via `/plan` and **HARD STOP** before execution.
+4. **Build Fresh Storyboard**: Save `<project-folder>/05_work/storyboard-plan.md` covering Style Anchor, `HF-END`, Verbatim Copy, Zero-Stretch & Multi-Panel Plan, Full-Length & Alpha Plan, JianYing-Safe Transition Plan, Missing-Shot Summary, BGM Plan, Media Copy Manifest, and Storyboard.
+
+**分镜审批必须硬停。** 保存后在当前回复中发出完整分镜表（模板第 9 节），附文件路径、文案差异和待确认事项。若仍有分歧，先逐题解决并重新提交。审批时只问是否批准此版，随后结束本轮。收到用户明确批准当前版本（如「批准这版分镜，开始执行」）才可进入 Phase 5。修改后重新发完整表并再次等待。收到文件、沉默、含糊回复或 Codex 的 Plan 模式、任务计划、工具批准都不能代替用户审批。审批前只允许建档、读取资料、访谈、只读审片及输出审片图和规划文档，禁止复制素材、处理底片、交付音乐提示词、渲染动效或操作 ChatCut 工程。
 
 ## Phase 5: Fresh Execution in ChatCut Desktop & Douyin Blue-V Copy Pack
+
+进入执行前核对当前 `05_work/storyboard-plan.md` 与用户明确批准的版本一致，找不到批准证据就回到 Phase 4。渲染前完整读取已核验的 HyperFrames skill 并遵循其实际工具说明。
 
 ### Step 1: Selective Copy & Path Lock (Anti-Offline)
 
@@ -129,7 +168,7 @@ Follow `references/luxury-aesthetic-guide.md` Sec 1 & 2B:
 
 ### Step 6: Delivery QA, JianYing Pro Export Note & Douyin Blue-V Publishing Pack
 
-1. Verify QA Checklist:
+1. 用 `chatcut_desktop` 针对本次新建工程回读时间轴，核对工程标识、轨道、素材和时长后才能报告已排轨。错误、超时或无法回读时停下说明，不得把计划、脚本或导入素材当作排轨成功。通过后核对下列验收项。
    - [ ] Brand-new ChatCut project (0 listing/reuse of other drafts) with JianYing-safe transitions.
    - [ ] **ZERO Stretching & Multi-Panel Passed**: Native `DAR`, `SAR=1:1`, `scaleX == scaleY`, 0 stretched frames.
    - [ ] **Full-Length Handles & Decoupled Alpha Passed**: ZERO `ffmpeg` physical trimming; ZERO baked overlays (all V3 verified alpha `.mov`).
@@ -137,27 +176,21 @@ Follow `references/luxury-aesthetic-guide.md` Sec 1 & 2B:
 2. **JianYing Pro Handoff Tip**: Remind user to export via **Export -> Project -> JianYing Pro** (review any unsupported notice, restart JianYing Pro, use `应用到全部` if clean cuts were chosen, NEVER move/rename `<project-folder>/` files).
 3. **Douyin Blue-V Publishing Pack** (`references/publish-and-cover-guide.md` Sec 1): Immediately output **3 video titles** (Brand Atmosphere / Hero Conversion / Search SEO), **5-8 tiered `#hashtags`**, and **1 pinned comment CTA** - **STRICTLY grounded in THIS video's actual script & shown footage ONLY (NEVER pull unshown hotel amenities / zero clickbait)** and audited for **0 Advertising Law banned words**. Save to `<project-folder>/05_work/publish-copy.md` + copy-paste block in chat.
 
-## Phase 6: Dual-Orientation Covers (`/grill-me` with Reference Image) -> Revisions -> Scoped `/learn`
+## Phase 6: Dual-Orientation Covers, Revisions & Scoped Memory
 
-### Phase 6A: Portrait (9:16) & Landscape (16:9) Covers (MANDATORY `/grill-me` After Video Assembly)
+### Phase 6A: Portrait (9:16) & Landscape (16:9) Covers (排轨后必须进行独立的内置访谈)
 
-Read `references/publish-and-cover-guide.md` Section 2. Right after Phase 5 delivery, **ALWAYS run a dedicated `/grill-me` one-question-at-a-time** (`ask_question` when available) to create BOTH covers:
+Phase 5 交付后，完整读完本阶段文件并汇报，再按 `references/publish-and-cover-guide.md` 第 2 节逐题访谈。参考图、底图、文案、品牌元素分开问，每次停下等回答。需选帧时先展示候选图并等用户选定，确认后才渲染两张封面。
 1. **Reference Image**: Ask if user wants to drop a cover reference image in chat (analyze layout, typography, scrim, badges & spacing to replicate taste without copying text; else match THIS video's Motion Style).
 2. **Base Image Source**: (a) AI extracts 2-3 sharpest, best-composed frames from THIS video's graded footage for user to pick (Recommended, 100% real & tone-matched), OR (b) user drops real hotel photos (copied to `05_work/covers/_src/`).
 3. **Cover Copy**: Propose 2-3 Blue-V-compliant main title (6-10 chars) + subtitle/tag pairs **strictly matching THIS video's actual content & base image** (0 unshown clickbait, 0 banned words, 100% verbatim lock after confirmation).
 4. **Brand Elements**: Confirm hotel logo, official name, or location tag.
 5. **Render & Visually QA Both Covers (ZERO Stretching, ZERO AI Hallucination)**: Render via local HTML/CSS + headless browser / HyperFrames onto real base images (`scaleX == scaleY`, 0 typos, 0 `□` glyphs). **Portrait (`05_work/covers/cover-portrait-9x16.png`, `1080x1920`)** locks ALL core text/logo inside centered **`3:4` safe zone (`y: 240px-1680px`)** for Douyin Blue-V grids. **Landscape (`05_work/covers/cover-landscape-16x9.png`, `1920x1080`)** is independently composed (NEVER stretched from portrait). Visually QA both PNGs before presenting.
 
-### Phase 6B: Revisions & Scoped `/learn` Memory Loop
+### Phase 6B: Revisions & Scoped Memory
 
-1. **Apply Revisions**: Inspect newly dropped clips (incl. true orientation), COPY to `03_footage/`, process **full-length at native aspect ratio**, refine V3 motion / multi-panel / covers / publish copy / ChatCut project (re-running verbatim diff on text edits).
-2. **Provide Ready-to-Run `/learn` Commands** (do NOT silently edit rule files; NEVER lock fixed Video/Motion/`HF-END`/Music styles):
-   - **This hotel only (`.agents/rules/video-revision-memory.md`)**:
-     `/learn 将本次针对当前酒店的专属修改偏好（如调色偏好、话术禁忌、封面品牌规范等，但不要固化本条视频风格、动效风格、片尾样式或音乐风格），仅保存到当前工作区的 .agents/rules/video-revision-memory.md（严禁写入全局 ~/.gemini/，避免影响其他酒店；若有冲突则覆盖旧条目）`
-   - **All hotels (Optional -> `~/.gemini/config/rules/hotel-video-common.md`)**:
-     `/learn 将本次跨酒店通用的剪辑、防抖、灰片调色、防拉伸分屏动效、剪映无损交接、蓝V发布与封面规范，保存到全局规则 ~/.gemini/config/rules/hotel-video-common.md（确保不包含任何单店名称、房型、特定甲方偏好或固定风格模板；若有冲突则覆盖旧条目）`
-
-## Tool Setup Fallback
-
-- **HyperFrames**: `npx hyperframes skills update` (or `npx skills add heygen-com/hyperframes`), start a new chat.
-- **ChatCut Desktop MCP**: Send `Read ChatCut.io/antigravity to install ChatCut`, sign in inside ChatCut Desktop, start a new chat.
+1. **Apply Revisions**: Repeat the Phase 4 visual audit and uncertainty gate for new clips (incl. true orientation), resubmit any changed storyboard for explicit approval, COPY to `03_footage/`, process **full-length at native aspect ratio**, refine V3 motion / multi-panel / covers / publish copy / ChatCut project (re-running verbatim diff on text edits).
+2. **直接编辑记忆文件**。只记录可复用的修改意见，合并冲突条目，保留无关内容。禁止固化视频风格、动效字幕、`HF-END` 和音乐风格。没有新增偏好就说明无变更。
+   - 单店事项只写 Phase 2 核实的 `.agents/rules/video-revision-memory.md`，包括调色偏好、品牌和封面规范、话术禁忌。
+   - 仅在用户要求跨酒店复用时，将通用剪辑、防抖、灰片调色、分屏防拉伸、剪映交接、蓝V发布与封面规范写入 `~/.codex/AGENTS.md` 的酒店视频通用段。不得含酒店名称、房型、特定甲方信息或固定风格模板。
+3. 编辑前保留原文，编辑后逐文件向用户展示路径和本次实际的 unified diff（含新增文件，无 Git 时按前后文本生成）。按逐题规则请用户确认并停下。用户要求调整时修订后重发 diff，拒绝时只撤回本次改动。权限不足就报告未写入，不能声称记忆已保存。

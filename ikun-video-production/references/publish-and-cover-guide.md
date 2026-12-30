@@ -1,6 +1,6 @@
 # Douyin Blue-V Publishing Copy & Dual-Orientation Cover Guide
 
-Use Section 1 immediately after ChatCut Desktop assembly in **Phase 5 Step 6**, and Section 2 during the mandatory `/grill-me` cover workflow in **Phase 6A**.
+Use Section 1 immediately after ChatCut Desktop assembly in **Phase 5 Step 6**, and Section 2 during the mandatory built-in cover interview in **Phase 6A**.
 
 ---
 
@@ -42,15 +42,15 @@ Douyin Enterprise Blue-V accounts face strict Advertising Law & content-relevanc
 
 Triggered in **Phase 6A** right after video assembly so color-unified frames from the finished footage are ready.
 
-### Step 1: MANDATORY `/grill-me` Interactive Cover Interview (One Question at a Time)
-ALWAYS call `ask_question` with 2-4 concrete choices when available (Antigravity). NEVER skip these questions or auto-render covers without user alignment:
+### Step 1: MANDATORY Built-In Interactive Cover Interview (One Question at a Time)
+使用本技能内置的封面访谈。优先使用结构化提问工具，不可用时发纯文本。一次只问一题，给选项编号，把 `1. (Recommended)` 放第一，允许自填。问完立即停下等回答。下列步骤禁止合并或跳过，用户确认前禁止直接出图。
 
 1. **Q1 - Reference Image (封面参考图)**:
    - Ask: *"Do you have a cover reference image you want me to emulate? You can drop it directly into chat, or let me design fresh covers matched to this video's Motion Style."*
-   - Options: (1) Drop a reference image into chat now; (2) No reference image - design fresh matching this video's Motion & Video Style (Recommended if no ref); (3) Describe a custom cover style in words.
+   - Options: (1) (Recommended) Design fresh covers matching this video’s Motion & Video Style if there is no reference. (2) Drop a reference image into chat now. (3) Describe a custom cover style in words.
    - **If Reference Image Dropped**: Visually inspect and break down its **visual hierarchy, typography weight/pairing (serif vs sans), title placement, gradient scrim/vignette depth, badge/pill treatment, border/hairline accents, color palette, and negative space**. Replicate that exact design taste & layout structure while keeping **100% original hotel wording** (NEVER copy text, brand names, or unrelated graphics from the reference image!).
 2. **Q2 - Base Image Source (封面底图来源)**:
-   - Options: (1) **Extract 2-3 hero frames from THIS video's already color-unified footage for me to choose (Recommended - 100% authentic & perfectly color-matched to the video)**; (2) Drop high-res real hotel photos directly into chat (agent copies them into `05_work/covers/_src/`); (3) Use different base images for portrait vs. landscape.
+   - Options: (1) (Recommended) **Extract 2-3 hero frames from THIS video's already color-unified footage for me to choose (100% authentic & perfectly color-matched to the video)**; (2) Drop high-res real hotel photos directly into chat (agent copies them into `05_work/covers/_src/`); (3) Use different base images for portrait vs. landscape.
    - If Option 1 is chosen: extract 3 sharp, clutter-free, well-composed candidate PNG frames via `ffmpeg` from the graded V1 clips into `05_work/covers/_candidates/`, show them to the user, and wait for the user to pick!
 3. **Q3 - Cover Copy (封面主标题与副标/角标 - 严禁货不对板)**:
    - Propose 2-3 punchy, Blue-V-compliant combinations (e.g., **6-10 char Main Title** + optional short eyebrow/badge/subtitle) that **100% match THIS video's actual content and the chosen cover base image** (ZERO unshown amenities, ZERO banned Advertising Law extreme words), plus Custom. Once user confirms, **lock 100% character-for-character verbatim (0 typos)**.
