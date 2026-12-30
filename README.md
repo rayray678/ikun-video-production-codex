@@ -1,12 +1,32 @@
-# ikun 酒店短视频制作 · Codex 版
+# ikun 酒店短视频制作 · Codex v2.3.0
 
 `ikun-video-production` 用于酒店实拍短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包和竖屏＋横屏双封面。排轨使用本机 **ChatCut Desktop MCP**，可同时在剪映中手动精修其他草稿。
 
-本项目是基于 [zhangdongxu529/my-video-skills v2.1.1](https://github.com/zhangdongxu529/my-video-skills/tree/4620d605ee70032a6f9ce1cd1eeae714da358ea1) 的 Codex 二次开发版。自 v2.2.0 起，使用独立名称 `ikun-video-production`，客户端显示为「ikun 酒店短视频制作」。详见 [版本记录](CHANGELOG.md)。
+## 二次开发声明与致谢
+
+感谢原作者 [zhangdongxu529](https://github.com/zhangdongxu529) 分享 [my-video-skills](https://github.com/zhangdongxu529/my-video-skills)。本项目基于其 [v2.1.1 版本](https://github.com/zhangdongxu529/my-video-skills/tree/4620d605ee70032a6f9ce1cd1eeae714da358ea1) 独立二次开发。文案优先、逐条访谈、全长底片、透明动效分轨、剪映交接和双画幅封面的工作方法来自原项目。
+
+[rayray678](https://github.com/rayray678) 维护本仓库的 Codex 适配、执行脚本与自动验收。`ikun-video-production` 为独立名称，本版的修改、维护及问题反馈由本仓库负责。感谢原作者为酒店视频制作整理的细致规范。详见 [版本记录](CHANGELOG.md)。
+
+## 一句话安装
+
+把下面这句话直接发给另一台电脑上的 Codex 即可。
+
+```text
+请从我的 GitHub 仓库 https://github.com/rayray678/ikun-video-production-codex 安装或更新 ikun-video-production 到 ~/.agents/skills/ikun-video-production/，保留全部 scripts、references 和 agents 文件，更新前备份同名旧版，再验证 Codex 能识别 $ikun-video-production 并汇报缺少的依赖。
+```
+
+已安装 Node.js 的电脑也可在终端执行以下 [skills CLI](https://github.com/vercel-labs/skills) 命令。已有同名技能时请先备份本地修改。
+
+```sh
+npx --yes skills add rayray678/ikun-video-production-codex --skill ikun-video-production -a codex -g -y
+```
+
+该命令只安装本技能。ChatCut Desktop、HyperFrames 和本地工具按下表分别准备。新开 Codex 会话后输入 `$ikun-video-production 开始制作本期酒店视频，先做工具预检`。
 
 ## 在 Codex 中使用
 
-1. 将本仓库的 [ikun-video-production/](ikun-video-production/) **整目录**放到 `~/.agents/skills/ikun-video-production/`（Windows 为 `%USERPROFILE%\.agents\skills\ikun-video-production\`）。检查入口是 `ikun-video-production/SKILL.md`，并保留同级的 `agents/` 和 `references/`。避免同时安装多个同名副本。
+1. 将本仓库的 [ikun-video-production/](ikun-video-production/) **整目录**放到 `~/.agents/skills/ikun-video-production/`（Windows 为 `%USERPROFILE%\.agents\skills\ikun-video-production\`）。检查入口是 `ikun-video-production/SKILL.md`，并保留同级的 `agents/`、`scripts/`、`references/` 和 `tests/`。避免同时安装多个同名副本。
 2. 在酒店项目工作区新开 Codex 对话，输入下面的请求。制作项目和技能仓库分开放置。
 
    > 请用 `$ikun-video-production` 制作本期酒店短视频，先预检工具，再逐题访谈。
@@ -15,10 +35,25 @@
 
 | 工具 | 准备方法 |
 | --- | --- |
+| [Python 3.10+](https://www.python.org/downloads/) | 执行与验收脚本只用 Python 标准库，无需另装 Python 包。 |
 | [ChatCut Desktop](https://chatcut.io/docs/agent-plugin) | 安装、登录，在「这台电脑上的 Agent」确认 Codex 已连接。新会话须能发现 `chatcut_desktop` 本地工具。 |
 | [FFmpeg 与 FFprobe](https://ffmpeg.org/download.html) | 使用包含 libvidstab 的完整版本，`ffmpeg -filters` 须同时列出 `vidstabdetect` 和 `vidstabtransform`。 |
 | [Node.js](https://nodejs.org/en/download) | 安装满足 HyperFrames 要求的 LTS 版本，确认 Node.js、npm、npx 可运行。 |
 | [HyperFrames](https://hyperframes.heygen.com/guides/with-codex) | 执行 `npx hyperframes skills update`，核实 `~/.agents/skills/hyperframes/SKILL.md` 可读。 |
+
+## v2.3.0 增加了哪些自动检查
+
+| 制作环节 | 脚本检查和输出 |
+| --- | --- |
+| 开工 | 按阶段读取参考文件并记录清单，检查依赖，建立项目目录、单店记忆和 `AGENTS.md`，保留原有内容。 |
+| 文案与四项风格 | 分开记录视频、动效字幕、专属片尾和音乐的提问与答复。用户事先说过偏好也要逐题确认。 |
+| 选镜 | 根据真实时间戳提取六帧和拼图，记录显示方向、色彩标签及逐条审片结果。 |
+| 审批与复制 | 分镜、文案、简报和审片记录绑定到同一版本。验明当前版本已获批准后，才复制选用视频和文案。 |
+| 交付 | 核对底片比例和全片时长、V3 透明像素、实际字幕及动效文案、回读轨道、转场、发布包、双封面尺寸和安全区。 |
+
+[执行与验收指南](ikun-video-production/references/automation.md) 列出命令、输入字段和返修办法。打开项目 `05_work/qa-edit.json`、`qa-publish.json` 和 `qa-final.json` 可以看见错误和待复核项。用户答复、工具清单和时间轴回读需从真实会话取得，脚本无法替代目视审片、语义核对或剪映实际导出。下方业务规范是交付要求，是否达标须按每个项目的验收结果判断。
+
+维护者可在仓库根目录运行 `python -B -m unittest discover -s ikun-video-production/tests -v`。测试用 FFmpeg 生成合成视频，使用隔离的模拟项目，不打开 ChatCut 草稿。
 
 ## 审批与记忆
 
@@ -54,7 +89,10 @@
     ├── SKILL.md
     ├── agents/
     │   └── openai.yaml
+    ├── scripts/                  # 执行、验收和共用代码
+    ├── tests/                    # 离线回归测试
     └── references/
+        ├── automation.md
         ├── tool-preflight.md
         ├── interview-checklist.md
         ├── luxury-aesthetic-guide.md
@@ -66,9 +104,9 @@
 
 ## 更新与回退
 
-从本私库的 `main` 分支获取更新。需要复现首次适配版本时，选择 `v2.2.0` 标签。按提交记录或标签选定版本，备份现有本地改动后，整体更新技能目录，避免混用不同版本的主文件和参考文件。新开会话核对预检结果。需要回退时，从历史提交中取出对应的 `ikun-video-production/` 目录重新安装。
+从本仓库的 `main` 分支获取更新。需要复现首次适配版本时，选择 `v2.2.0` 标签。按提交记录或标签选定版本，备份现有本地改动后，整体更新技能目录，避免混用不同版本的主文件和参考文件。新开会话核对预检结果。需要回退时，从历史提交中取出对应的 `ikun-video-production/` 目录重新安装。
 
 ## 隐私与安全提醒
 
-- 本仓库**仅存放通用 Skill 规则文件**。
+- 本仓库**仅存放通用技能、脚本、测试和文档**。
 - **切勿上传**任何酒店内部文档、价格表、实拍音视频素材、封面成品或单店记忆文件（`.agents/rules/video-revision-memory.md`）。

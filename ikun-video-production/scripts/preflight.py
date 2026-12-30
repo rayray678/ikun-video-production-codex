@@ -1,0 +1,138 @@
+"""Probe local dependencies and the current client's advertised MCP tools, read-only."""
+import argparse
+import json
+import os
+import re
+from pathlib import Path
+import shutil
+import subprocess
+import threading
+from common import cli, read_json, require, run, write
+
+REQUIRED = {"create_project", "push_asset", "edit_track", "manage_timelines"}
+CHECKS = {"ffmpeg", "ffprobe", "libvidstab", "node", "npm", "npx", "hyperframes", "chatcut_desktop"}
+
+
+def check_mcp(names):
+    require(isinstance(names, list) and all(isinstance(k, str) for k in names),
+            "需要当前 Codex 会话的 ChatCut 工具名称数组")
+    bare = {k.removeprefix("mcp__chatcut_desktop__") for k in names}
+    missing = REQUIRED - bare
+    require(not missing, "未发现 " + ", ".join(sorted(missing)))
+    return sorted(REQUIRED)
+
+
+def codex_diagnostic():
+    """Probe a NEW Codex instance, never use this to certify the caller's session."""
+    p = subprocess.Popen(["codex", "app-server", "--stdio"], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+    timer = threading.Timer(35, p.kill)
+    timer.start()
+    def send(method, params, request=None):
+        payload = {"method": method, "params": params}
+        if request:
+            payload["id"] = request
+        p.stdin.write(json.dumps(payload) + "\n")
+        p.stdin.flush()
+        if request:
+            for line in p.stdout:
+                r = json.loads(line)
+                if r.get("id") == request:
+                    require("result" in r, "Codex 无法列出工具")
+                    return r["result"]
+            raise ValueError("Codex 连接中断")
+    try:
+        send("initialize", {"clientInfo": {"name": "ikun_preflight", "version": "2.3.0"}}, 1)
+        send("initialized", {})
+        result = send("mcpServerStatus/list", {"serverName": "chatcut_desktop",
+                      "detail": "toolsAndAuthOnly"}, 2)
+        for entry in result["data"]:
+            if entry["name"] == "chatcut_desktop":
+                t = entry["tools"]
+                names = list(t) if isinstance(t, dict) else [v["name"] for v in t]
+                return {"count": len(names), "available": check_mcp(names)}
+        raise ValueError("服务未注册")
+    finally:
+        timer.cancel()
+        if p.poll() is None:
+            p.terminate()
+        p.wait(timeout=5)
+        p.stdin.close()
+        p.stdout.close()
+
+
+def local_version(tool):
+    exe = tool + ".cmd" if os.name == "nt" and tool in ("npm", "npx") else tool
+    path = shutil.which(exe)
+    require(path, f"找不到 {exe}")
+    output = run([path, "-version" if tool.startswith("ff") else "--version"], 15)
+    first = output.splitlines()[0]
+    if tool == "node":
+        require(tuple(map(int, first.lstrip("v").split(".")[:2])) >= (22, 19), "Node.js 版本太低")
+    return first
+
+
+def filters():
+    text = run(["ffmpeg", "-hide_banner", "-filters"], 15)
+    for name in ("vidstabdetect", "vidstabtransform"):
+        require(re.search(r"\b" + name + r"\b", text), f"缺少 {name}")
+    return "vidstabdetect + vidstabtransform"
+
+
+def hyperframes():
+    path = Path.home() / ".agents/skills/hyperframes/SKILL.md"
+    parts = path.read_text(encoding="utf-8-sig").split("---", 2)
+    require(len(parts) == 3 and re.search(r'(?m)^name:\s*["\x27]?hyperframes["\x27]?\s*$',
+            parts[1]) and parts[2].strip(), "HyperFrames 入口无效")
+    return str(path)
+
+
+def validate(report):
+    require(report.get("ok") is True and report.get("schema") == "ikun-preflight/1"
+            and set(report.get("checks", {})) == CHECKS, "请先通过 Phase 0 全部预检")
+    for item in report["checks"].values():
+        require(item.get("ok") is True and item.get("evidence"), "预检证据缺失")
+    check_mcp(report["checks"]["chatcut_desktop"]["evidence"])
+
+
+def collect(session_tools=None, diagnose=False):
+    checks = {}
+    def check(key, fn, repair):
+        try:
+            checks[key] = {"ok": True, "evidence": fn()}
+        except (OSError, ValueError, IndexError, KeyError, TypeError, subprocess.SubprocessError) as e:
+            checks[key] = {"ok": False, "error": str(e), "repair": repair}
+    ff = "从 https://ffmpeg.org/download.html 安装含 FFprobe 和 libvidstab 的完整构建并配置 PATH"
+    for k in ("ffmpeg", "ffprobe", "node", "npm", "npx"):
+        check(k, lambda: local_version(k), ff if k.startswith("ff") else
+              "安装含 npm 的 Node.js LTS 22.19+ 并重开终端")
+    check("libvidstab", filters, ff)
+    check("hyperframes", hyperframes, "运行 npx hyperframes skills update 后新开对话")
+    def session():
+        require(session_tools, "未提供当前会话工具清单")
+        return check_mcp(read_json(session_tools))
+    check("chatcut_desktop", session, "安装并登录 ChatCut Desktop，连接 Codex 后新开会话，传入该会话实测工具清单")
+    result = {"schema": "ikun-preflight/1", "checks": checks,
+              "ok": all(item["ok"] for item in checks.values())}
+    if diagnose:
+        try:
+            result["separate_codex_only"] = codex_diagnostic()
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            result["separate_codex_only"] = {"error": str(exc)}
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--session-tools", type=Path, help="JSON array of current chatcut_desktop tool names")
+    p.add_argument("--diagnose-codex", action="store_true")
+    p.add_argument("--out", type=Path)
+    args = p.parse_args()
+    result = collect(args.session_tools, args.diagnose_codex)
+    if args.out:
+        write(args.out, result)
+    return result
+
+
+if __name__ == "__main__":
+    cli(main)

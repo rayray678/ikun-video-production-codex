@@ -44,6 +44,8 @@ For EVERY candidate video clip provided by the user:
 
 ### Codex 抽帧与记录示例
 
+优先且必须运行 `scripts/inspect_footage.py`。以下为核查原理与故障定位示例，不可据此跳过审片脚本或手填抽帧结果。
+
 先读取元数据，计算显示方向时将旋转和像素宽高比一起考虑。下列命令在每条素材独立的新审片目录内运行，将 `INPUT` 换成该素材的绝对路径。
 
 ```text

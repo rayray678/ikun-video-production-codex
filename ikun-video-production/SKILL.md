@@ -3,22 +3,33 @@ name: ikun-video-production
 description: "酒店短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包、双画幅封面（竖屏和横屏）。适用于用酒店实拍素材制作新片，或继续本期酒店视频的审片、交付与修改。不用于非酒店视频、纯软件答疑、通用转码或与本期视频无关的文案和海报。"
 ---
 
-# ikun 酒店短视频制作 · Codex
+# ikun 酒店短视频制作 · Codex v2.3.0
 
 ## 各阶段必读文件
+
+Python 3.10+ 可用时，先运行 `python -B scripts/read_phase.py 阶段编号 --log 临时目录/phase-reads.jsonl`（脚本路径相对于技能目录，编号例如 `6A`），逐一阅读输出。它按下表打开原文，并追加路径、文件摘要值和读取时间。日志只证明文件已读出。输出被截断时必须按文件分段补读。Python 不可用时手动通读 Phase 0 对应文件并报告依赖缺失。
 
 每个 Phase 开始前，按下表从本技能目录**完整读取**该行所有文件，随后在回复里逐个列明「Phase 编号、已读文件路径」，再做本阶段工作。Phase 6 分 6A、6B 两次执行。跨阶段重复出现的文件也要重读。换会话、上下文压缩、文件更新或返工回到某阶段时，重新读取并汇报。禁止凭摘要、旧对话、记忆或只读局部章节执行。文件缺失、无法打开或输出截断时，补读至完整再继续，无法补齐就停下说明。
 
 | Phase | 开始前完整读取的文件 |
 | --- | --- |
-| 0 工具预检 | `references/tool-preflight.md` |
-| 1 建档 | `references/workspace-memory-template.md` |
-| 2 单店记忆与资料 | `references/workspace-memory-template.md`、`references/interview-checklist.md` |
-| 3 内置访谈 | `references/interview-checklist.md`、`references/luxury-aesthetic-guide.md` |
-| 4 审片与分镜审批 | `references/tool-preflight.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/storyboard-template.md` |
-| 5 执行与发布包 | `references/storyboard-template.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/publish-and-cover-guide.md` |
-| 6A 内置封面访谈与双封面 | `references/publish-and-cover-guide.md`、`references/luxury-aesthetic-guide.md` |
-| 6B 返修与记忆 | `references/workspace-memory-template.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/storyboard-template.md`、`references/publish-and-cover-guide.md` |
+| 0 工具预检 | `references/tool-preflight.md`、`references/automation.md` |
+| 1 建档 | `references/workspace-memory-template.md`、`references/automation.md` |
+| 2 单店记忆与资料 | `references/workspace-memory-template.md`、`references/interview-checklist.md`、`references/automation.md` |
+| 3 内置访谈 | `references/interview-checklist.md`、`references/luxury-aesthetic-guide.md`、`references/automation.md` |
+| 4 审片与分镜审批 | `references/tool-preflight.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/storyboard-template.md`、`references/automation.md` |
+| 5 执行与发布包 | `references/storyboard-template.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/publish-and-cover-guide.md`、`references/automation.md` |
+| 6A 内置封面访谈与双封面 | `references/publish-and-cover-guide.md`、`references/luxury-aesthetic-guide.md`、`references/automation.md` |
+| 6B 返修与记忆 | `references/workspace-memory-template.md`、`references/footage-and-color-guide.md`、`references/luxury-aesthetic-guide.md`、`references/storyboard-template.md`、`references/publish-and-cover-guide.md`、`references/automation.md` |
+
+## 程序执行要求
+
+以本技能目录为基准，按 `references/automation.md` 运行随附脚本。只在本期酒店项目和指定临时目录写运行记录，禁止向技能仓库写入素材、工程或单店记忆。
+
+- Phase 0 执行 `scripts/preflight.py`。Phase 1 必须通过 `scripts/init_project.py` 建档或接续，Phase 2 仍亲自读记忆。每条新视频用独立项目状态。
+- Phase 3 用 `scripts/project_state.py` 记录文案分支和四次独立问答。Phase 4 用 `scripts/inspect_footage.py` 抽帧，逐图查看后填写记录。提交分镜前锁定字幕和动效文字。先执行 `submit`，发完整表并硬停。只在用户批准后执行 `approve`。
+- Phase 5 和返修执行前先运行 `gate`。`copy` 只复制已核准素材和文案。处理时用 `scripts/check_orientation.py`、`scripts/check_duration.py`、`scripts/check_alpha.py`、`scripts/check_copy.py` 检查。ChatCut 真实回读后运行 `scripts/delivery_qa.py`，排轨、发布、双封面依次验收 `edit`、`publish`、`final`。返修更新清单再验收。
+- 命令失败、证据缺失、仍有未复核项就停止对应操作。禁止伪造问答、审批、回读或通过状态，禁止用脚本代替目视审片。脚本无法从聊天外独立鉴定用户答复，必须对照本轮原话。
 
 ## 逐题交互
 
@@ -29,7 +40,7 @@ description: "酒店短视频制作、ChatCut 排轨、剪映交接、抖音蓝V
 ## Core Rules
 
 - **Script-First Branching (有文案直接看文案，无文案才问卖点)**: In Phase 3, ALWAYS ask for the script FIRST. If provided, derive focus directly from it (cross-checking hotel docs without silent edits) and **SKIP asking selling points**. Ask for 1-3 hero selling points ONLY for no-script visual videos.
-- **Ask Every Style Directly (四大风格每条直问，绝不写死)**: NEVER hardcode a fixed aesthetic. In Phase 3, **ALWAYS ask directly for EVERY video** (NEVER skip even if memory exists, unless already stated in this chat): (1) **Video Style**, (2) **Motion & Caption Style**, (3) **Unique Bespoke Ending (`HF-END`, different every video)**, (4) **Music Style & Soundscape**. Use `references/luxury-aesthetic-guide.md` as a multi-style playbook (apply Ultra-Luxury bar ONLY when chosen).
+- **Ask Every Style Directly (四大风格每条直问，绝不写死)**: NEVER hardcode a fixed aesthetic. In Phase 3, **ALWAYS ask directly for EVERY video** (NEVER skip any of the four direct questions, even if the user described preferences earlier or a memory exists): (1) **Video Style**, (2) **Motion & Caption Style**, (3) **Unique Bespoke Ending (`HF-END`, different every video)**, (4) **Music Style & Soundscape**. Use `references/luxury-aesthetic-guide.md` as a multi-style playbook (apply Ultra-Luxury bar ONLY when chosen).
 - **ZERO Stretching + Animated Cross-Orientation Multi-Panel (严禁拉伸 + 跨方向分屏动效)**:
   - **BAN**: NEVER stretch 16:9<->9:16, NEVER use `scaleX != scaleY` / "Stretch to Fill" / bare `ffmpeg -vf scale=1080:1920` or `scale=1920:1080`. Detect real orientation via `ffprobe` (`width`/`height`/`SAR`/`DAR` + `rotation` side_data) and preserve native aspect (`setsar=1`) in `ffmpeg`.
   - **Cross-Orientation** (`references/luxury-aesthetic-guide.md` Sec 2B): (1) **Animated 2/3-Panel Collage (Recommended)** - 3 portrait clips side-by-side in 16:9, OR 3 landscape clips stacked vertically in 9:16 (or 2-panel split), with staggered ease-out slide/fade, gentle Ken Burns drift, and decoupled alpha V3 `1px` hairline dividers; stack clips independently on ChatCut (`V1a/V1b/V1c`) with `scaleX == scaleY`; (2) **Uniform Scale-to-Fill Crop**; (3) **Blurred-BG Fit** or **Missing-Shot Gate**.
@@ -75,7 +86,7 @@ description: "酒店短视频制作、ChatCut 排轨、剪映交接、抖音蓝V
 
 ```markdown
 <!-- ikun-video-production:begin -->
-制作或接续本项目的酒店视频前，必须先完整读取本目录下的 `.agents/rules/video-revision-memory.md`，向用户汇报生效要点。文件缺失或不可读时先报告并修复。不得把单店偏好用于其他酒店，每条视频都要逐一询问四大风格。
+制作或接续本项目的酒店视频前，必须先完整读取项目入口指定的 `.agents/rules/video-revision-memory.md`，向用户汇报生效要点。文件缺失或不可读时先报告并修复。不得把单店偏好用于其他酒店，每条视频都要逐一询问四大风格。
 <!-- ikun-video-production:end -->
 ```
 
@@ -128,7 +139,7 @@ Read `references/footage-and-color-guide.md`, `references/luxury-aesthetic-guide
 ### Step 1: Selective Copy & Path Lock (Anti-Offline)
 
 1. For every `USED` item outside `<project-folder>/`, **COPY (never move)** into `03_footage/`, `02_voiceover/`, `04_audio_bgm/`, or `01_script/` (save inline script UTF-8 as `01_script/script.md`). Copy approved logo if used.
-2. Skip identical byte-size collisions; append `_02` if different size; verify sizes match. Skip unused clips. Lock all downstream paths inside `<project-folder>/`.
+2. Only reuse a same-size file after verifying identical contents. Append `_02` on any different content and verify copied bytes. Skip unused clips. Lock all downstream paths inside `<project-folder>/`.
 
 ### Step 2: Full-Length, Native-Aspect Non-Destructive Processing (ZERO Trimming, ZERO Stretching!)
 

@@ -4,7 +4,7 @@ Phase 2 仅在需要时使用末尾的备选分类。Phase 3 按本清单进行�
 
 **MANDATORY RULES**:
 1. **Script-First Branching (文案优先)**: ALWAYS ask Question 1 (Script Intake) FIRST. If the user supplies a script, derive video focus directly from the script and **SKIP Question 1b (Hero Selling Points)**. Ask Question 1b ONLY when the video has NO script (pure visual/mood film).
-2. **NEVER-SKIP STYLE RULE**: Items **2 (Video Style)**, **3 (Motion Style)**, **4 (Unique Ending Motion `HF-END`)**, and **5 (Music Style)** MUST ALWAYS be asked directly to the user for EVERY video (unless already specified in the current chat). 只认用户在本对话对本条视频逐项明确给出的答案。不得用单店记忆、行业惯例或推荐项代答。
+2. **NEVER-SKIP STYLE RULE**: Items **2 (Video Style)**, **3 (Motion Style)**, **4 (Unique Ending Motion `HF-END`)**, and **5 (Music Style)** MUST ALWAYS be asked directly to the user for EVERY video without exception. 即使用户已提前描述偏好，也必须对本期四项分别直问确认，每题停下取得明确答复再记录，不得合并。不得用单店记忆、行业惯例或推荐项代答。
 
 ### 1. `[FIRST QUESTION]` Script Intake (文案优先分支)
 - Ask directly: *"Do you already have a script for this video? (You can paste the script text or drop a file right here, or tell me if this is a no-script pure-visual video.)"*

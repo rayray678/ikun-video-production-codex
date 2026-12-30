@@ -107,6 +107,8 @@ After approval, **COPY (never move) ONLY `YES` items** into `<project-folder>/` 
 
 ## 12. Approval Gate
 
+按 `references/automation.md` 提交本次分镜和已确认文案。把脚本返回的版本摘要发在聊天中，不能回写到本文件改变已提交内容。
+
 以下各项是提交前的逐项核对清单。发现分歧时一次只解决一题。全部核实后单独请求本版分镜审批。
 
 - **Confirm every character in Section 8, Section 9, and Section 10 copy tables matches your exact script/wording (0 typos).**
