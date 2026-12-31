@@ -62,7 +62,7 @@ ffprobe -v error -select_streams V:0 -show_entries frame=best_effort_timestamp_t
 
 ```text
 ffmpeg -n -v error -i "INPUT" -map 0:V:0 -vf "select='eq(n,60)+eq(n,150)+eq(n,270)+eq(n,390)+eq(n,510)+eq(n,570)',scale=round(ih*dar):ih,setsar=1" -fps_mode passthrough "frame-%02d.png"
-ffmpeg -n -v error -start_number 1 -i "frame-%02d.png" -vf "scale=480:480:force_original_aspect_ratio=decrease,tile=3x2:padding=4:margin=4" -frames:v 1 "contact-sheet.png"
+ffmpeg -n -v error -start_number 1 -i "frame-%02d.png" -vf "scale=540:-2,tile=3x2:padding=4:margin=4" -frames:v 1 "contact-sheet.png"
 ```
 
 确认实际产出六张不同时间点的图，核对拼图格序和比例。极短素材若多处对应同一帧，说明实际帧数与限制，禁止复制图片凑数。逐条写入 `<project-folder>/05_work/_inspect/footage-audit.md`，在聊天中展示全部记录，淘汰和待确认素材也要列出。
@@ -99,7 +99,7 @@ Maintain **smooth slow camera movement** across V1 while embracing **unhurried l
 - **Subtle Horizon Leveling**: Gently level tilted horizons (`1-3 deg` rotation + tiny clean uniform zoom-crop keeping exact native aspect ratio) across the full clip if noticeable in architectural/ocean shots.
 - **JianYing-Safe Transitions (防导出剪映丢转场)**:
   - NEVER use ChatCut-exclusive or incompatible built-in transitions that disappear when exporting to JianYing Pro!
-  - For soft cross-dissolves (`叠化`), stagger adjacent clips onto V1/V1b with **`0.4s-0.8s` overlap + opacity fade-in keyframes (`0% -> 100%`)** (exports 100% intact to JianYing Pro Free Layer Mode!), OR keep **clean hard cuts** on V1 so the user can apply JianYing native `叠化` to all cuts in 3 seconds via `应用到全部`.
+  - For soft cross-dissolves (`叠化`), stagger adjacent clips onto V1/V1b with **`0.4s-0.5s` overlap + opacity fade-in keyframes (`0% -> 100%`)** (exports 100% intact to JianYing Pro Free Layer Mode!), OR keep **clean hard cuts** on V1 so the user can apply JianYing native `叠化` to all cuts in 3 seconds via `应用到全部`.
 - **Raw Audio**: Mute stretched slow-motion clip audio by default; selectively blend clean natural ambience gently if approved in Phase 3.
 
 ## 3. Strict Script-to-Visual Correspondence & Missing-Shot Gate
@@ -119,10 +119,12 @@ Flag as **`LOG/FLAT (灰片)`** if ANY apply:
 
 ### Two-Stage Color Pipeline (Restore First -> Unify Second, Full Clip & Native Aspect Only)
 1. **Stage A (Base Restoration to Rec.709)**: Apply user's `.cube` LUT if supplied; else tone-map HLG/PQ (`zscale` + `tonemap=hable`) or restore Log/flat black/white points with smooth S-curve (`curves`), natural saturation (`eq=saturation=1.25-1.45` tuned visually), and cast neutralization.
-2. **Stage B (Shot-to-Shot & Multi-Panel Unification)**: Match ALL V1 clips (restored Log + native Rec.709) to the user's chosen anchor, with **extra-tight exposure & WB matching across the 2-3 clips displayed simultaneously inside any multi-panel collage**:
+2. **Stage B (Shot-to-Shot & Multi-Panel Unification)**: Use the anchor for WB and tone only. Lift dim SDR shots toward the brighter reference. Never lower exposure unless the interview explicitly selects 电影感暗调. Always meet the configured minimum, with **extra-tight exposure & WB matching across the 2-3 clips displayed simultaneously inside any multi-panel collage**:
    - **Warm Editorial Resort**: Warm highlights, rich natural wood/greens, clean shadow depth (no grey haze), controlled bright skies.
    - **Clean Bright Luxury**: Crisp neutral whites (no yellow/green cast on bedding/walls), airy bright exposure, refined contrast.
    - **Cinematic Moody Film**: Deep clean blacks, silky highlight roll-off, restrained filmic saturation, balanced warmth.
    - **Natural True-to-Life**: Accurate neutral WB, clean Rec.709 contrast, authentic hotel hues.
 - **Routes**: Route A (native ChatCut non-destructive controls if full LUT/Log/stabilize/speed parity exists) OR Route B (local `ffmpeg` from `03_footage/` into `05_work/processed-footage/<clip>_processed.mp4`, **FULL CLIP WITH ZERO `-ss`/`-t`/`-to` TRIMMING AND NATIVE ASPECT RATIO `setsar=1`**, high bitrate, explicit `bt709` tags, `yuv420p`, keeping `03_footage/` untouched).
 - **Mandatory Full-Duration, Aspect-Ratio & Visual QA Gate**: (1) Verify via `ffprobe` that every processed clip preserves 100% of original footage length (adjusted only by speed factor) AND `SAR=1:1` with unchanged native `DAR`; (2) Extract Before/After for every restored 灰片 clip + side-by-side contact sheet across all consecutive V1 shots (and multi-panel pairings) and visually inspect: ZERO grey/flat clips, clean whites, natural skin tones, seamless exposure/WB flow, AND **ZERO stretched/squashed proportions**.
+
+按 automation.md 的客观阈值、网页选片和合成验收执行。发灰标签只代表低饱和，不自动判定 Log。分屏保留全画幅底图再进出场，不动画压扁宽度或收窄遮罩露底。分屏与高细节场景切换默认硬切。

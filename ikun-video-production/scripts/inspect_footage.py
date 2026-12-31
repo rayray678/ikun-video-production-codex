@@ -3,6 +3,7 @@ import argparse
 from bisect import bisect_right
 from pathlib import Path
 import uuid
+import quality
 from common import (REVIEW, WORK, cli, digest, frame_times, local, number, probe,
                     read_json, require, run, write)
 from project_state import load, ready
@@ -26,7 +27,7 @@ def sample(path, media, out):
     require(all((out / f"frame-{i:02}.png").stat().st_size for i in range(1, 7)),
             "未生成全部六帧")
     run(prefix + ["-start_number", "1", "-i", pattern, "-vf",
-                  "scale=480:480:force_original_aspect_ratio=decrease,tile=3x2:padding=4:margin=4",
+                  "scale=540:-2,tile=3x2:padding=4:margin=4",
                   "-frames:v", "1", out / "contact-sheet.png"])
     return [round(times[i] - times[0], 7) for i in indices]
 
@@ -43,6 +44,13 @@ def render_review(project, records):
         cells = [str(x if x is not None else "不确定").replace("|", r"\|").replace("\n", " ")
                  for x in fields]
         lines.append("|" + "|".join(cells) + "|")
+    for r in records:
+        for shot in r.get("shots", []):
+            lines.append(f"\n- {r['id']} / {shot['scene']} · {shot['start']:.3f}–{shot['end']:.3f}s "
+                         f"Y {shot['y']} 暗部 {shot['shadows']:.1%} 高光 {shot['highlights']:.1%} "
+                         f"饱和 {shot['sat']} 边缘 {shot['edge']} {shot['tags']} "
+                         f"美感 {shot['aesthetic']} [原图]({Path(r['sheet']).parent.name}/{shot['key']})")
+
     write(local(project, WORK + "/_inspect/footage-audit.md"), "\n".join(lines) + "\n")
 
 
@@ -70,12 +78,16 @@ def inspect(project, clips, retire=None, reason=None):
         try:
             entry["sha256"] = digest(path)
             if previous and previous.get("sha256") == entry["sha256"] and not previous.get("error"):
-                if local(project, previous["sheet"]).is_file():
+                if (local(project, previous["sheet"]).is_file() and previous.get("shots")
+                        and previous.get("config") == quality.config()
+                        and all("key_hash" in q and (local(project, previous["sheet"]).parent /
+                                q["key"]).is_file() for q in previous["shots"])):
                     continue
             entry["media"] = probe(path)
             folder = audit.parent / (identity + "-" + uuid.uuid4().hex[:12])
             folder.mkdir()
             entry["samples"] = sample(path, entry["media"], folder)
+            entry.update(quality.analyze(path, folder))
             entry["sheet"] = (folder / "contact-sheet.png").relative_to(project).as_posix()
         except (OSError, ValueError, IndexError, TypeError, KeyError, ArithmeticError) as exc:
             entry["error"] = "不确定，询问用户。" + str(exc)

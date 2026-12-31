@@ -7,7 +7,7 @@
 | `chatcut_desktop` MCP | 在当前 Codex 会话发现该服务实际暴露的新建工程、素材导入和时间轴编辑工具，核实连接正常。本机另行握手成功但当前会话未加载工具时，报告两者的区别，提示新开对话复检。仅查看工具定义和不涉及项目的连接状态。配置文件、安装目录、网页端、文档 MCP 和本技能的依赖声明均不能证明可用。 | 按 [ChatCut 官方指南](https://chatcut.io/docs/agent-plugin) 安装并打开桌面端，登录，在「这台电脑上的 Agent」中确认 Codex 已连接，再开新对话。 |
 | FFmpeg、FFprobe 和 libvidstab | 分别执行 `ffmpeg -version` 和 `ffprobe -version`，两者都须成功。执行 `ffmpeg -hide_banner -filters`，逐名核实 `vidstabdetect` 和 `vidstabtransform` 均存在。 | 从 [FFmpeg 下载页](https://ffmpeg.org/download.html) 安装含 FFprobe 和 libvidstab 的完整构建，把其 `bin` 目录加入 PATH，重启终端和 Codex。若版本冲突，核对实际命中的可执行文件。 |
 | Node.js | 执行 `node --version` 并核对 [HyperFrames 对 Codex 的运行要求](https://hyperframes.heygen.com/guides/with-codex)（Node.js 22.19 或以上），确认 `npm --version`、`npx --version` 可运行。 | 安装满足要求的 [Node.js LTS](https://nodejs.org/en/download) 和随附的 npm，重开终端。在 Windows 上可用 `npm.cmd` 和 `npx.cmd`。 |
-| HyperFrames skill | 在用户目录 `~/.agents/skills/` 下实际打开 `hyperframes/SKILL.md`，核对 `name: hyperframes` 和非空正文。可用有效的目录链接。仅 CLI 存在、项目局部副本、空目录或失效链接均不通过。 | 按 [官方安装指南](https://hyperframes.heygen.com/guides/skills) 执行 `npx hyperframes skills update`，核实共享目录中的入口文件，再开新对话。 |
+| HyperFrames skill | 依次在 `~/.agents/skills/`、`~/.codex/skills/`、`$CODEX_HOME/skills/`（如已设置）查找并打开 `hyperframes/SKILL.md`，核对 `name: hyperframes` 和非空正文。报告首个有效实际路径，同名多份时警告，指向同一文件的链接去重。美感模型仅提示。仅 CLI 存在、项目局部副本、空目录或失效链接均不通过。 | 按 [官方安装指南](https://hyperframes.heygen.com/guides/skills) 执行 `npx hyperframes skills update`，核实共享目录中的入口文件，再开新对话。 |
 
 ### 当前会话必须发现的 12 个工具
 

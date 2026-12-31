@@ -3,7 +3,7 @@ name: ikun-video-production
 description: "酒店短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包、双画幅封面（竖屏和横屏）。适用于用酒店实拍素材制作新片，或继续本期酒店视频的审片、交付与修改。不用于非酒店视频、纯软件答疑、通用转码或与本期视频无关的文案和海报。"
 ---
 
-# ikun 酒店短视频制作 · Codex v2.3.1
+# ikun 酒店短视频制作 · Codex v2.3.2
 
 ## 各阶段必读文件
 
@@ -27,7 +27,7 @@ Python 3.10+ 可用时，先运行 `python -B scripts/read_phase.py 阶段编号
 以本技能目录为基准，按 `references/automation.md` 运行随附脚本。只在本期酒店项目和指定临时目录写运行记录，禁止向技能仓库写入素材、工程或单店记忆。
 
 - Phase 0 执行 `scripts/preflight.py`。Phase 1 必须通过 `scripts/init_project.py` 建档或接续，Phase 2 仍亲自读记忆。每条新视频用独立项目状态。每次重新预检立即撤销旧结果，复检通过后也要用最新报告接续。
-- Phase 3 用 `scripts/project_state.py` 记录文案分支和四次独立问答。Phase 4 用 `scripts/inspect_footage.py` 抽帧，逐图查看后填写记录。提交分镜前锁定字幕和动效文字。先执行 `submit`，发完整表并硬停。只在用户批准后执行 `approve`。
+- Phase 3 用 `scripts/project_state.py` 记录文案分支和四次独立问答。Phase 4 用 `scripts/inspect_footage.py` 抽帧，逐图查看后填写记录。必须先用 `scripts/selection.py build` 生成网页，收到用户粘贴的结果并用 `accept` 验证后才写分镜。提交分镜前锁定字幕和动效文字。先执行 `submit`，发完整表并硬停。只在用户批准后执行 `approve`。
 - Phase 5 和返修执行前先运行 `gate`。`copy` 只复制已核准素材和文案。处理时用 `scripts/check_orientation.py`、`scripts/check_duration.py`、`scripts/check_alpha.py`、`scripts/check_copy.py` 检查。ChatCut 真实回读后运行 `scripts/delivery_qa.py`，排轨、发布、双封面依次验收 `edit`、`publish`、`final`。返修更新清单再验收。
 - 命令失败、证据缺失、仍有未复核项就停止对应操作。禁止伪造问答、审批、回读或通过状态，禁止用脚本代替目视审片。脚本无法从聊天外独立鉴定用户答复，必须对照本轮原话。
 
@@ -46,7 +46,7 @@ Python 3.10+ 可用时，先运行 `python -B scripts/read_phase.py 阶段编号
   - **Cross-Orientation** (`references/luxury-aesthetic-guide.md` Sec 2B): (1) **Animated 2/3-Panel Collage (Recommended)** - 3 portrait clips side-by-side in 16:9, OR 3 landscape clips stacked vertically in 9:16 (or 2-panel split), with staggered ease-out slide/fade, gentle Ken Burns drift, and decoupled alpha V3 `1px` hairline dividers; stack clips independently on ChatCut (`V1a/V1b/V1c`) with `scaleX == scaleY`; (2) **Uniform Scale-to-Fill Crop**; (3) **Blurred-BG Fit** or **Missing-Shot Gate**.
 - **ZERO Physical Clip Trimming (无论多长一律全片不裁)**: NEVER use `-ss`, `-t`, `-to`, `trim`, or `atrim` in `05_work/processed-footage/`, regardless of clip length or shaky head/tail! Export **100% full original duration**. ALL cutting & steady-window selection MUST happen **non-destructively on ChatCut V1** so handles drag out freely in BOTH ChatCut and exported JianYing Pro drafts.
 - **Strict Track Decoupling (动效与底片绝对分离)**: NEVER embed V1 footage in HyperFrames (`<video>` baked in) and NEVER burn overlays onto V1 via `ffmpeg overlay`/`drawtext`! Export every overlay (openers, titles, badges, multi-panel hairline dividers, transparent `HF-END`) as **standalone transparent-alpha ProRes 4444 `.mov` (`yuva444p10le`)** on **Track V3** (exports free to JianYing Pro with 0 AI-motion paywall!). Pure opaque full-frame cards go on **Track V2**. Editing/replacing ANY V1 clip MUST leave V3/V2 intact.
-- **JianYing Pro Lossless Handoff (防导出剪映丢转场)**: **BAN incompatible ChatCut-exclusive transitions**! For dissolves, use **Cross-Track `0.4s-0.8s` Overlap + Opacity Fade-In (`0%->100%`)** (100% lossless in JianYing), OR **Clean Hard Cuts** on V1 for 1-click JianYing `应用到全部`.
+- **JianYing Pro Lossless Handoff (防导出剪映丢转场)**: **BAN incompatible ChatCut-exclusive transitions**! For dissolves, use **Cross-Track `0.4s-0.5s` Overlap + Opacity Fade-In (`0%->100%`)** (100% lossless in JianYing), OR **Clean Hard Cuts** on V1 for 1-click JianYing `应用到全部`.
 - **Strict Verbatim Text Lock (一字不差、零错别字)**: EVERY ChatCut subtitle, HyperFrames string, AND Cover text MUST match `01_script/` (or user-confirmed copy) **100% character-for-character**. **NEVER trust raw ASR** - overwrite every caption directly from `01_script/` verbatim (line breaks only). Flag script vs. hotel-doc conflicts in `storyboard-plan.md`; NEVER silently edit wording. Character-diff all strings before delivery until **0 typos / 0 deviations** remain.
 - **Fresh Design Mandate & Scoped Memory**: NEVER **list**, open, clone, or reference other ChatCut drafts or prior HyperFrames code. Always create a **brand-new empty local ChatCut project**. Honor factual rules in `.agents/rules/video-revision-memory.md` (and `~/.codex/AGENTS.md`), NEVER inheriting old drafts or fixed style defaults.
 - **Hotel Knowledge & Visual-First Screening**: Discover `*视频类型分类*`, `*酒店详情介绍以及卖点*`, and all other workspace hotel docs alongside `01_script/`. Visually inspect frames across the FULL clip (`ffmpeg` contact sheet + individual frames) + `ffprobe` metadata before mapping shots.
@@ -59,7 +59,7 @@ Python 3.10+ 可用时，先运行 `python -B scripts/read_phase.py 阶段编号
 
 ## Phase 0 工具预检（必须先通过）
 
-开工或接续先按 `references/tool-preflight.md` 实测 `chatcut_desktop` MCP、`ffmpeg` / `ffprobe`（libvidstab 两个滤镜）、Node.js 和 `~/.agents/skills/hyperframes/SKILL.md`。只检查工具可用性，绝不触碰任何 ChatCut 草稿。任一项缺失或无法验证，列明缺什么、怎么安装或修复，**立即停止**。不得建项目、手写替代、降级开工或假装已排轨。修复后全部复检通过才可继续。
+开工或接续先按 `references/tool-preflight.md` 实测 `chatcut_desktop` MCP、`ffmpeg` / `ffprobe`（libvidstab 两个滤镜）、Node.js 和 HyperFrames（按预检路径顺序查找，报告实际路径与重复警告，美感模型只提示）。只检查工具可用性，绝不触碰任何 ChatCut 草稿。任一项缺失或无法验证，列明缺什么、怎么安装或修复，**立即停止**。不得建项目、手写替代、降级开工或假装已排轨。修复后全部复检通过才可继续。
 
 ## Phase 1: Project Folder Naming & Workspace Memory Auto-Init
 
@@ -128,9 +128,10 @@ Read `references/footage-and-color-guide.md`, `references/luxury-aesthetic-guide
    - Log visual content, composition (`A/B/C`, horizon tilt), orientation & 2/3-panel potential, stability (`Smooth Slow`, `Smooth Fast`, `Partial Stable` with ChatCut soft-trim window, `Shaky - Try Stabilize`, `Unsalvageable Shake`), slow-mo usable duration (**6s-12s+ long takes**), and color/`灰片` status.
    - Cross-check script vs. hotel docs: flag typos/mismatches for user decision; NEVER silently edit wording. Recheck tool availability per `references/tool-preflight.md` (do NOT check `gemini-api` CLI).
 3. **Script-to-Visual Mapping & Missing-Shot Gate**: Align VO to `01_script/` verbatim (or visual beats for no-script). Prefer same-orientation clips; group 2-3 cohesive cross-orientation clips into animated multi-panel layouts with decoupled V3 hairline dividers, OR Uniform Crop / Blurred-BG Fit; NEVER stretch. Map 1 shot/collage per 1-2 matching sentences; reserve tail room for `HF-END`. If ANY beat lacks usable clips: **STOP**, output a **Missing Shots Request Table**, and ask user to drop replacement clips.
-4. **Build Fresh Storyboard**: Save `<project-folder>/05_work/storyboard-plan.md` covering Style Anchor, `HF-END`, Verbatim Copy, Zero-Stretch & Multi-Panel Plan, Full-Length & Alpha Plan, JianYing-Safe Transition Plan, Missing-Shot Summary, BGM Plan, Media Copy Manifest, and Storyboard. 按 `references/automation.md` 为第 9 节每镜写实际审片编号和起止时间，替换示例与占位符，提交前完成确认正文与锁定字幕的逐字校验。
+4. **离线选片，停等用户回贴**。按 automation.md 读取逐镜画质，查看每格宽 540 的拼图及入围镜头原尺寸帧。每位提供 2–3 个编号候选和一句理由，文案决定分镜需求，画质先筛再排序。偏暗、发虚、过曝、C 级只能备选。无合格候选时补片或等用户明确指定。给出本地页面后停下。用户明确选择优先，不能代填结果。只允许在 _inspect 生成静音短预览，禁止导入短预览。
+5. **Build Fresh Storyboard**: Save `<project-folder>/05_work/storyboard-plan.md` covering Style Anchor, `HF-END`, Verbatim Copy, Zero-Stretch & Multi-Panel Plan, Full-Length & Alpha Plan, JianYing-Safe Transition Plan, Missing-Shot Summary, BGM Plan, Media Copy Manifest, and Storyboard. 按 `references/automation.md` 为第 9 节每镜写实际审片编号和起止时间，替换示例与占位符，提交前完成确认正文与锁定字幕的逐字校验。
 
-**分镜审批必须硬停。** 保存后在当前回复中发出完整分镜表（模板第 9 节），附文件路径、文案差异和待确认事项。若仍有分歧，先逐题解决并重新提交。审批时只问是否批准此版，随后结束本轮。收到用户明确批准当前版本（如「批准这版分镜，开始执行」）才可进入 Phase 5。修改后重新发完整表并再次等待。收到文件、沉默、含糊回复或 Codex 的 Plan 模式、任务计划、工具批准都不能代替用户审批。审批前只允许建档、读取资料、访谈、只读审片及输出审片图和规划文档，禁止复制素材、处理底片、交付音乐提示词、渲染动效或操作 ChatCut 工程。
+**分镜审批必须硬停。** 保存后在当前回复中发出完整分镜表（模板第 9 节），附文件路径、文案差异和待确认事项。若仍有分歧，先逐题解决并重新提交。审批时只问是否批准此版，随后结束本轮。收到用户明确批准当前版本（如「批准这版分镜，开始执行」）才可进入 Phase 5。修改后重新发完整表并再次等待。收到文件、沉默、含糊回复或 Codex 的 Plan 模式、任务计划、工具批准都不能代替用户审批。审批前只允许建档、读取资料、访谈、只读审片及输出审片图、选片短预览、离线页面和规划文档，禁止复制素材、处理底片、交付音乐提示词、渲染动效或操作 ChatCut 工程。
 
 ## Phase 5: Fresh Execution in ChatCut Desktop & Douyin Blue-V Copy Pack
 
@@ -153,8 +154,9 @@ Follow `references/footage-and-color-guide.md`:
 
 1. **NEVER Hard-Trim (`-ss`/`-t`/`-to`/`trim` BANNED) & NEVER Stretch**: Export **100% full original duration** at native display aspect ratio (`setsar=1`, rotation normalized) into `05_work/processed-footage/`. NEVER bake overlays or subtitles into footage.
 2. **Stabilize & QA (`Shaky - Try Stabilize`)**: Prefer ChatCut native stabilization; else full-clip two-pass `ffmpeg` `vidstab` into `05_work/processed-footage/`. **QA Gate**: KEEP if steady/sharp; **REJECT** if still shaky/warped (swap backup or Missing-Shot Gate).
-3. **Full-Clip Slow-Mo & Two-Stage Grading**: Apply slow-mo (or ChatCut native speed) + two-stage grading across the **entire clip**: (1) restore ALL **灰片 (Log/HLG/Flat)** clips to Rec.709; (2) unify exposure/WB/tone across V1 (tightly matching paired multi-panel clips). Verify via `ffprobe`: `duration == original / speed_factor`, `SAR=1:1`, unchanged native `DAR`.
-4. **Visual Grading & Proportion QA**: Inspect Before/After for restored 灰片 + contact sheet: ZERO grey clips, unified tone, ZERO stretched geometry.
+3. **曝光保护**。仅当访谈明确选择「电影感暗调」才可整体压暗，仍须达到亮度下限。其他情况只向亮处统一，按 automation.md 执行全长提亮、逐镜复测与对照。
+4. **Full-Clip Slow-Mo & Two-Stage Grading**: Apply slow-mo (or ChatCut native speed) + two-stage grading across the **entire clip**: (1) restore ALL **灰片 (Log/HLG/Flat)** clips to Rec.709; (2) unify exposure/WB/tone across V1 (tightly matching paired multi-panel clips). Verify via `ffprobe`: `duration == original / speed_factor`, `SAR=1:1`, unchanged native `DAR`.
+5. **Visual Grading & Proportion QA**: Inspect Before/After for restored 灰片 + contact sheet: ZERO grey clips, unified tone, ZERO stretched geometry.
 
 ### Step 3: Acquire BGM via Gemini Web Lyria 3 Pro Handoff (Zero CLI -> ChatCut Fallback)
 
@@ -163,6 +165,8 @@ Follow `references/luxury-aesthetic-guide.md` Sec 3:
 1. **User BGM**: Use workspace copy in `04_audio_bgm/`.
 2. **Gemini Web Lyria 3 Pro Handoff (Default, 0 API Cost)**: NEVER invoke/check `gemini-api` CLI. Output one copy-paste-ready **Lyria 3 Pro English prompt** tailored to chosen Music Style & runtime (`VO + HF-END + 2s`). User drops `.mp3`/`.wav` in chat -> **COPY** into `04_audio_bgm/ai-bgm.<ext>` and verify non-zero size.
 3. **Exhausted Quota Fallback**: Switch immediately to **ChatCut Desktop built-in BGM** matching chosen Music Style (free library first; disclose cloud credits) or user source.
+
+**动效检查**。除非用户要求，不启动 HyperFrames Studio。一律将关键帧渲染到 `05_work/_inspect/` 并检查 Alpha。默认只用透明 V3。整屏卡例外须单列 V2、明确批准，不能与实拍重叠，单段 ≤2 秒。转场保持全幅底图，禁止收窄成条或露底。用本期完整合成预览验收每一帧及每个实拍镜头。
 
 ### Step 4: Render Standalone Decoupled HyperFrames Motion Graphics (Transparent Alpha ONLY + Unique `HF-END`)
 
@@ -177,8 +181,8 @@ Follow `references/luxury-aesthetic-guide.md` Sec 1 & 2B:
 1. NEVER **list**, open, clone, or reference other ChatCut drafts. Use only the **brand-new empty local ChatCut project** created in Step 1B. Recheck project and timeline IDs, canvas (`1080x1920` or `1920x1080`) and fps.
 2. Import ONLY workspace paths inside `<project-folder>/`. Assemble strictly separated tracks (NEVER flatten V3 into V1, NEVER group overlays into compound clips with V1):
    - **A1 (Voiceover)**
-   - **V1 (Footage + Multi-Panel `V1a/V1b/V1c`)**: Place **full-length native-aspect clips**, soft-trim on timeline (1-2 sentence slow-motion long takes), lock **uniform scaling (`scaleX == scaleY`)**. For 2/3-panel collages, stack clips with mask/crop + silky staggered ease-out entrance, 2%-4% slow drift, and smooth exit keyframes. **JianYing-Safe Transitions**: NEVER add incompatible ChatCut-exclusive transitions! Use **clean hard cuts** (for 1-click JianYing `应用到全部`) OR **cross-track `0.4s-0.8s` overlap + opacity fade-in (`0%->100%`)** for lossless dissolves.
-   - **V2 (Standalone Full-Frame Cards)**: Pure full-frame cards (e.g., opaque `HF-END`), separate from V1.
+   - **V1 (Footage + Multi-Panel `V1a/V1b/V1c`)**: Place **full-length native-aspect clips**, soft-trim on timeline (1-2 sentence slow-motion long takes), lock **uniform scaling (`scaleX == scaleY`)**. For 2/3-panel collages, stack clips with mask/crop + silky staggered ease-out entrance, 2%-4% slow drift, and smooth exit keyframes. **JianYing-Safe Transitions**: NEVER add incompatible ChatCut-exclusive transitions! Use **clean hard cuts** (for 1-click JianYing `应用到全部`) OR **cross-track `0.4s-0.5s` overlap + opacity fade-in (`0%->100%`)** for lossless dissolves.
+   - **V2 (Standalone Full-Frame Cards)**: Only individually approved cards ≤2s, disjoint from V1.
    - **V3 (Standalone Transparent Alpha Overlays)**: Independent HyperFrames `.mov` overlays aligned above V1 - editing/replacing ANY V1 clip NEVER breaks V3 overlays.
    - **A2 (BGM + Optional Ambient)**: BGM from `04_audio_bgm/` or ChatCut fallback ducked under VO with intro/pause/`HF-END` swells & fade-out.
 3. **100% Verbatim Captions**: Sync to A1, then **overwrite EVERY caption segment character-for-character against `01_script/`** (0 ASR typos). Style per chosen Motion Style, clear of safe zones, V3, and `HF-END`.

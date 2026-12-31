@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分镜选片 · IKUN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#17392f;font:15px/1.55 "Microsoft YaHei",sans-serif}
+header,main,.bar{max-width:1376px;margin:auto;padding:0 4%}header,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-top:26px;padding-bottom:20px;border-bottom:1px solid #ced9cf}
+.logo{font:bold 18px Georgia;letter-spacing:3px}small,.dim{font-size:13px;color:#546a62}
+main{padding-bottom:145px}h1{font:normal 32px/1.4 "Microsoft YaHei";margin:22px 0 6px}
+h2{font-size:20px;font-weight:600;margin:25px 0 13px}h2 span{font:italic 25px Georgia;color:#aa693c;margin-right:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:18px}
+article{background:white;border:1px solid #d8dfda;border-radius:14px;padding:14px;min-width:0}
+article.on{box-shadow:0 0 0 2px #167358}article.off{background:#e9ebe7}
+.media{height:clamp(200px,21vw,308px);display:flex;gap:6px;margin:11px 0}
+video,.media img{width:calc(50% - 3px);height:100%;object-fit:contain;background:#101e1b;border-radius:6px}
+.media img{cursor:zoom-in}strong{font-size:22px;font-family:Georgia}b{font-weight:600}
+em{font:13px "Microsoft YaHei";padding:4px 9px;border-radius:5px;background:#ebefec}
+.good{background:#d9efe4;color:#10553f}.bad{color:#984423;background:#ffeddf}
+.scores{display:flex;gap:5px;justify-content:space-between;margin:12px 0;padding:10px 0;background:#f6f7f4;border-radius:7px}
+.scores span{flex:1;text-align:center;white-space:nowrap;font-size:12px;color:#52665c}
+.scores b{display:block;color:#1e4239;font:bold 17px/1.4 Georgia}
+p{min-height:46px;margin:10px 0}button,input,textarea{font:inherit;border:1px solid #cdd8d1;background:white;border-radius:8px;padding:9px 12px;color:inherit}
+input{width:100%;font-size:14px;margin-bottom:10px}button{cursor:pointer}button:hover{border-color:#17785b}
+.primary,button[aria-pressed=true]{background:#175c48;color:white;border-color:#175c48}
+article button{flex:1}.off button:last-child{background:#873c29}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fffffff5;box-shadow:0 -4px 24px #18332712}
+.bar{min-height:76px}dialog{border:0;border-radius:10px;max-width:96vw}dialog::backdrop{background:#07130fd9}
+dialog img{display:block;cursor:zoom-out}dialog#zoom{max-height:94vh;overflow:auto}textarea{width:75vw;height:45vh}
+@media(max-width:640px){.media{height:275px}.bar{font-size:13px}.bar button{min-width:132px}h1{font-size:26px}}
+</style>
+<header><div class="logo">IKUN　/　选片</div><small id="save">离线审片　·　本机保存</small></header>
+<main><h1>分镜选片</h1><div class="dim">左侧播放短预览，点击右图查看原尺寸。每组选择一条，备选需明确指定。</div>
+<div id="slots"></div></main>
+<footer><div class="bar"><div><b id="count"></b>　<small id="hint" role="status"></small></div><button id="copy" class="primary">复制选片结果</button></div></footer>
+<dialog id="zoom"><img alt="原尺寸关键帧"><button>关闭</button></dialog>
+<dialog id="manual"><p>浏览器未开放剪贴板，请复制以下完整结果。</p><textarea readonly></textarea><br><button>关闭</button></dialog>
+<script>
+const book=__BOOK__, key='ikun:'+book.version, $=id=>document.getElementById(id)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let state={picks:{},notes:{},reject:{}}
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+const cards=[]
+function refresh(){
+  const n=book.slots.filter((_,i)=>state.picks[i]).length
+  $('count').textContent='已选 '+n+' / '+book.slots.length
+  $('hint').textContent=n===book.slots.length?'复制后贴回对话':'还有 '+(book.slots.length-n)+' 组待选'
+  for(const [el,i,c] of cards){
+    const on=state.picks[i]===c.code, off=!!state.reject[c.code]
+    el.className=on?'on':off?'off':''
+    const [use,drop]=el.querySelectorAll('button')
+    use.textContent=on?'✓ 已选择':'用这个'
+    drop.textContent=off?'撤销换掉':'换掉'
+    use.setAttribute('aria-pressed',on)
+    drop.setAttribute('aria-pressed',off)
+  }
+  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('save').textContent='浏览器限制存储，关闭前请复制'}
+}
+book.slots.forEach((slot,i)=>{
+  const section=document.createElement('section')
+  section.innerHTML='<h2><span>'+esc(slot.shot)+(slot.panel>1?' · '+slot.panel:'')+'</span>'+esc(slot.title)+'</h2><div class="grid"></div>'
+  $('slots').append(section)
+  slot.cards.forEach((c,j)=>{
+    const el=document.createElement('article')
+    const badge=c.eligible?(j?'可选':'推荐'):'备选'
+    const model=c.aesthetic.mean===undefined?'仅客观数据':'美感均值 '+c.aesthetic.mean+' / 最高 '+c.aesthetic.peak
+    el.innerHTML='<div class="row"><b>'+c.code+'　<em class="'+(c.eligible?(j?'':'good'):'bad')+'">'+badge+'</em></b><div><strong>'+c.total+'</strong> <small>/ 100</small></div></div>'+
+      '<div class="media"><video controls muted playsinline preload="none" poster="'+c.code+'.png" src="'+c.code+'.mp4"></video><img tabindex="0" loading="lazy" alt="原图 '+c.code+'" src="'+c.code+'.png"></div>'+
+      '<small>'+esc(c.id)+' · S'+c.scene+'　'+c.start.toFixed(2)+'–'+c.end.toFixed(2)+' s　构图 '+c.grade+'</small>'+
+      '<div class="scores">'+Object.entries(c.scores).map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div>'+
+      '<small>亮度 '+c.y.toFixed(1)+'　边缘 '+c.edge.toFixed(2)+'　'+model+'</small>'+
+      '<p>'+(c.tags.length?'<em class="bad">'+esc(c.tags.join(' / '))+'</em> ':'')+esc(c.reason)+'</p>'+
+      '<input maxlength="500" aria-label="单镜备注 '+c.code+'" placeholder="单镜备注"><div class="row"><button>用这个</button><button>换掉</button></div>'
+    const img=el.querySelector('img'), note=el.querySelector('input')
+    img.onclick=()=>{$('zoom').querySelector('img').src=img.src;$('zoom').showModal()}
+    img.onkeydown=e=>{if(e.key==='Enter')img.click()}
+    note.value=state.notes[c.code]||''
+    note.oninput=()=>{state.notes[c.code]=note.value;refresh()}
+    const [use,drop]=el.querySelectorAll('button')
+    use.onclick=()=>{
+      if(!c.eligible&&!confirm('该镜头仅为备选。明确指定使用 '+c.code+' 吗？'))return
+      state.picks[i]=c.code;delete state.reject[c.code];refresh()
+    }
+    drop.onclick=()=>{
+      state.reject[c.code]=!state.reject[c.code]
+      if(state.picks[i]===c.code)delete state.picks[i]
+      refresh()
+    }
+    cards.push([el,i,c]);section.lastChild.append(el)
+  })
+})
+$('zoom').onclick=()=>$('zoom').close()
+$('manual').querySelector('button').onclick=()=>$('manual').close()
+$('copy').onclick=async()=>{
+  let picks=[]
+  for(const [i,s] of book.slots.entries()){
+    const code=state.picks[i], card=s.cards.find(c=>c.code===code)
+    if(!card){$('hint').textContent='请先选定 '+s.shot;document.querySelectorAll('section')[i].scrollIntoView();return}
+    picks.push({code,note:state.notes[code]||'',override:!card.eligible,reject:s.cards.filter(c=>state.reject[c.code]).map(c=>c.code)})
+  }
+  const text=JSON.stringify({version:book.version,picks,notes:state.notes})
+  try{await navigator.clipboard.writeText(text);$('hint').textContent='已复制，请贴回对话'}
+  catch{let box=$('manual').querySelector('textarea');box.value=text;$('manual').showModal();box.select()}
+}
+refresh()
+</script></html>

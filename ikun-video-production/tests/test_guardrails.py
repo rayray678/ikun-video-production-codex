@@ -112,7 +112,7 @@ class Guardrails(unittest.TestCase):
                {"id": "clip-0002", "usable_seconds": 4, "media": {"seconds": 4}}]
         text = ("## 9. 表\n|a|b|c|d|e|f|g|h|i|\n" + "|---"*9 + "|\n"
                 "|01|00:00-00:04|分屏|无|大堂|clip-0001[00:01-00:03]@0.5x + clip-0002|自然|无|硬切|\n"
-                "|END|00:04-00:08|卡|无|片尾|V2|原色|V2 HF-END|硬切|\n")
+                "|END|00:04-00:06|卡|无|片尾|V2|原色|V2 整屏 HF-END|硬切|\n")
         self.assertEqual(storyboard.parse(text, rec)["01"][2], ["clip-0001", "clip-0002"])
         with self.assertRaises(ValueError):
             storyboard.parse(text.replace("0.5x", "1x"), rec)
@@ -127,6 +127,7 @@ class Guardrails(unittest.TestCase):
             state.interview(self.root, "style", key, key+"？", "1", "暖色")
         path = self.root/PLAN
         write(path, path.read_text("utf8").replace("|无|色块|", "|测试，正文|色块|"))
+        self.f.pick()
         return script
 
     def test_verbatim_before_submit(self):
@@ -223,7 +224,7 @@ class Guardrails(unittest.TestCase):
     def test_bad_timeline_never_passes(self):
         manifest, raw = self.f.timeline_fixture()
         bound = state.gate(self.root)
-        used = {r["id"]: r for r in read_json(self.root/base.REVIEW)}
+        used = {r["id"]: r for r in read_json(self.root/base.REVIEW) if r["used"]}
         path = self.root/manifest["readback"]
         target = chatcut.identity(bound["chatcut"])
         def check(capture):
@@ -255,7 +256,7 @@ class Guardrails(unittest.TestCase):
     def test_caption_display_text_and_layers(self):
         data, raw = self.f.timeline_fixture()
         bound = state.gate(self.root)
-        used = {r["id"]: r for r in read_json(self.root/base.REVIEW)}
+        used = {r["id"]: r for r in read_json(self.root/base.REVIEW) if r["used"]}
         path = self.root/data["readback"]
         data["captions"] = ["真实，字幕"]
         data["caption_readback"] = "05_work/_inspect/captions.json"

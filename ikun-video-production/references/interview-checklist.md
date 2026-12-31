@@ -38,7 +38,7 @@ Phase 2 仅在需要时使用末尾的备选分类。Phase 3 按本清单进行�
 ### 4. `[ALWAYS ASK]` Unique Bespoke Ending Motion (`HF-END` 片尾专属动效 - Different Every Video)
 - **HARD RULE**: NEVER skip this question and NEVER repeat/reuse any previous video's ending.
 - Directly ask what **THIS video's unique closing motion** should look like, presenting **3 fresh distinct concepts** rotated from `references/luxury-aesthetic-guide.md` Section 1 (matched to the user's chosen Video & Motion Style) **+ Other / Custom**.
-- Confirm closing details one question at a time: exact verbatim copy/tagline/CTA, optional logo file, transparent V3 overlay vs. full-frame V2 end-card, and target duration (`3.5s-6.0s`).
+- Confirm closing details one question at a time: exact verbatim copy/tagline/CTA, optional logo file, transparent V3 overlay vs. full-frame V2 end-card, and target duration (V3 `3.5s-6.0s`, approved isolated V2 ≤2s).
 
 ### 5. `[ALWAYS ASK]` Music Style, Ambient Sound & Gemini Web BGM Handoff (音乐风格)
 - Directly ask what **Music Style (音乐风格)** the user wants for THIS video (from `references/luxury-aesthetic-guide.md` Section 3):
@@ -89,3 +89,5 @@ Phase 2 仅在需要时使用末尾的备选分类。Phase 3 按本清单进行�
 3. **Talking-Head Recommendation (口播推荐 / 攻略避坑)**
 4. **Cinematic Brand / Vibe Film (品牌氛围感短片)**
 5. **Custom (自定义类型)**
+
+视频风格题明确给出「电影感暗调」选项。只有用户主动选中这一项才允许整体压暗，记录 choice 为「电影感暗调」并保留原答复。其他电影感风格均默认只提不压。

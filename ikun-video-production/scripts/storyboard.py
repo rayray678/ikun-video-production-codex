@@ -65,16 +65,21 @@ def table_rows(text):
             for line in text.splitlines() if line.strip().startswith("|")]
 
 
-def parse(plan, records, locked=None, scripted=False):
+def shot_rows(plan):
     section = re.search(r"(?ms)^##\s+9[.、\s][^\n]*\n(.*?)(?=^##\s|\Z)", plan)
     require(section, "缺少模板第 9 节分镜表")
     rows = table_rows(section.group(1))
     require(len(rows) >= 3 and all(len(row) == 9 for row in rows) and
             all(re.fullmatch(":?-+:?", s) for s in rows[1]), "第 9 节须有九列和实际镜头行")
+    return rows[2:]
+
+
+def parse(plan, records, locked=None, scripted=False):
+    rows = shot_rows(plan)
     used = {r["id"]: r for r in records}
     shots, seen = {}, set()
     previous = Decimal(-1)
-    for row in rows[2:]:
+    for row in rows:
         shot, time = row[:2]
         require(all(nonempty(v) and not PLACEHOLDER.search(v.replace("<br>", "")) for v in row),
                 f"{shot} 请替换分镜模板占位内容，无此项写「无」")
@@ -86,9 +91,18 @@ def parse(plan, records, locked=None, scripted=False):
         previous = start
         # Only an independent full-screen V2 card can have no V1 source.
         ids = [] if row[5] == "V2" and "V2" in row[7] else sources(row[5], used, end-start)
+        if not ids:
+            require(end-start <= 2 and "整屏" in row[7], "V2 须单列整屏且单段不超过 2 秒")
+            if locked is not None:
+                tokens = re.split(r"[\s，,、]+", row[7])
+                require(len(set(tokens).intersection(locked["hf"])) == 1, "整屏须注明一个已锁定的动效编号")
+        for _, y, others in shots.values():
+            if start < y:
+                require(ids and others and y-start <= Decimal("0.5") and end > y,
+                        "禁止整屏覆盖实拍或叠化超 0.5 秒")
         seen.update(ids)
         shots[shot] = (start, end, ids)
     require(seen == set(used), "分镜与审片选用清单不一致")
     if locked is not None:
-        check_text(plan, rows[2:], locked, scripted)
+        check_text(plan, rows, locked, scripted)
     return shots

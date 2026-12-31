@@ -1,0 +1,15 @@
+{
+  "scene_score": 5,
+  "dark_pixel": 48,
+  "bright_pixel": 230,
+  "min_y": 100,
+  "shadow_ratio": 0.42,
+  "highlight_ratio": 0.08,
+  "min_sat": 8,
+  "min_edge": 1.4,
+  "target_y": 110,
+  "max_gamma": 1.65,
+  "max_lift": 32,
+  "border_fraction": 0.08,
+  "border_y": 50
+}

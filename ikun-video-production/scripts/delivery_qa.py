@@ -10,7 +10,11 @@ import check_copy
 import check_duration
 import check_orientation
 import timeline
-from common import (WORK, cli, digest, invalidate, local, nonempty, number, probe, read_json,
+import selection
+import storyboard
+import quality
+import picture_qa
+from common import (WORK, REVIEW, PLAN, cli, digest, invalidate, local, nonempty, number, probe, read_json,
                     require, run, write)
 from project_state import gate, reviewed
 
@@ -37,8 +41,8 @@ def transition(item):
         return
     require(isinstance(item, dict) and item["type"] == "opacity" and
             item["from"] != item["to"] and all(re.fullmatch("V1[a-z]?", item[k]) for k in ("from", "to"))
-            and 0.4 <= number(item["overlap"], "跨轨重叠") <= 0.8
-            and item["opacity"] == [0, 100], "只允许硬切或跨轨 0.4–0.8s 不透明度淡入")
+            and 0.4 <= number(item["overlap"], "跨轨重叠") <= 0.5
+            and item["opacity"] == [0, 100], "只允许硬切或跨轨 0.4–0.5s 不透明度淡入")
 
 
 def review_complete(root, data, note):
@@ -87,6 +91,10 @@ def verify_edit(root, state, data, results):
     if data["captions"]:
         cap = data["caption_readback"]
         fingerprints[cap] = digest(local(root, cap))
+    c = quality.config()
+    picks = selection.chosen(root, state, read_json(local(root, REVIEW)),
+                             read_json(local(root, selection.RESULT)))
+    rows = {r[0]: r for r in storyboard.shot_rows(local(root, PLAN).read_text("utf-8-sig"))}
     results["v1"] = []
     for item in data["v1"]:
         key = item["id"]
@@ -107,7 +115,18 @@ def verify_edit(root, state, data, results):
             require(number(k["x"], "X") == number(k["y"], "Y"), f"{key} 关键帧拉伸")
         length = check_duration.check(src, out, item["speed"])
         transition(item["transition"])
-        results["v1"].append({"id": key, "geometry": geo, "duration": length})
+        card = next(c for c in picks[item["shot"]] if c["id"] == key)
+        source = next(m for m in storyboard.SOURCE.finditer(rows[item["shot"]][5]) if m[1] == key)
+        if source[2]:
+            card = dict(card, start=float(storyboard.seconds(source[2])),
+                        end=float(storyboard.seconds(source[3])))
+        grade = picture_qa.graded(root, src, out, card, item, state, c)
+        results["v1"].append(dict(id=key, geometry=geo, duration=length, grade=grade))
+    picture_qa.transitions(data["v1"], results["fps"])
+    export = media_file(root, data["composite"], [WORK + "/_inspect"])
+    fingerprints[data["composite"]] = digest(export)
+    picture_qa.composite(export, data, results["fps"], c, results)
+    require(all(x["grade"]["allowed"] for x in results["v1"]), "实拍偏暗或未经访谈允许压暗")
     approved = read_json(local(root, WORK + "/approved-copy.json"))
     script = state["script"]
     if script["mode"] == "script":
@@ -122,18 +141,18 @@ def verify_edit(root, state, data, results):
     require("HF-END" in ids and len(ids) == len(set(ids)) and set(ids) == set(approved["hf"]),
             "缺少 HF-END 或动效与确认清单不符")
     results["hf"] = {}
-    for item in data["hf"]:
+    results["motion_frames"] = {}
+    for idx, item in enumerate(data["hf"]):
         key = item["id"]
         file = media_file(root, item["file"], [WORK + "/hyperframes-assets"])
         fingerprints[item["file"]] = digest(file)
         exact(approved["hf"][key], item["text"], key)
+        results["motion_frames"][key] = picture_qa.motion_frames(root, file, idx)
         if item["track"] == "V3":
             results["hf"][key] = check_alpha.check(file, width, height)
         else:
             require(item["track"] == "V2" and item.get("full_card") is True, "覆盖动效必须在 V3，V2 只放独立整屏卡")
-            m = probe(file)
-            require((m["width"], m["height"]) == (width, height) and m["rotation"] == 0, "V2 画布不符")
-            results["hf"][key] = "V2 整屏卡，须目视确认无底片"
+            results["hf"][key] = check_alpha.check(file, width, height, card=True)
     for item in data["audio"]:
         if item.get("builtin") is not True:
             file = item["file"]

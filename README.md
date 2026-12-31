@@ -1,4 +1,4 @@
-# ikun 酒店短视频制作 · Codex v2.3.1
+# ikun 酒店短视频制作 · Codex v2.3.2
 
 `ikun-video-production` 用于酒店实拍短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包和竖屏＋横屏双封面。排轨使用本机 **ChatCut Desktop MCP**，可同时在剪映中手动精修其他草稿。
 
@@ -7,6 +7,28 @@
 感谢原作者 [zhangdongxu529](https://github.com/zhangdongxu529) 分享 [my-video-skills](https://github.com/zhangdongxu529/my-video-skills)。本项目基于其 [v2.1.1 版本](https://github.com/zhangdongxu529/my-video-skills/tree/4620d605ee70032a6f9ce1cd1eeae714da358ea1) 独立二次开发。文案优先、逐条访谈、全长底片、透明动效分轨、剪映交接和双画幅封面的工作方法来自原项目。
 
 [rayray678](https://github.com/rayray678) 维护本仓库的 Codex 适配、执行脚本与自动验收。`ikun-video-production` 为独立名称，本版的修改、维护及问题反馈由本仓库负责。感谢原作者为酒店视频制作整理的细致规范。详见 [版本记录](CHANGELOG.md)。
+
+## v2.3.2 测试分支
+
+在另一台电脑验证此版时，明确从 `codex/v2.3.2-footage-quality` 检出，确认 `SKILL.md` 的版本后按下文整目录安装。默认安装会取 main。旧项目在重新提交分镜前须重新审片、选片并审批。不要直接沿用旧版批准记录。
+
+- 文案和四项访谈后，审片按镜头记录曝光、暗部、高光、饱和、边缘和可选美感分。阈值见 [quality.json](ikun-video-production/references/quality.json)。先打开本地选片页，用户贴回结果后才生成分镜表并另行审批。
+- 验收需要本期完整的合成预览，逐帧检查黑边，逐镜检查亮度。默认只提不压。覆盖动效只用透明 V3，独立 V2 必须单列获批且不超过 2 秒。高细节画面优先硬切，跨轨叠化最多 0.5 秒。
+- 运行 `python -X utf8 -B -m unittest discover -s ikun-video-production/tests -v` 做离线回归。测试使用临时目录与模拟回读，不操作工程。
+
+### 可选的本地美感评分
+
+基础功能只需要标准库与原有工具。可选依赖安装在执行脚本的 Python 环境中。模型目录默认为 `~/.cache/ikun`，可用环境变量 `IKUN_MODELS` 指向其他绝对路径。权重只从下列官方来源取得，放在仓库外。脚本不联网、不自动安装。大小为权重估算，不含 Python 包。
+
+1. 首选 [LAION improved-aesthetic-predictor](https://github.com/christophschuhmann/improved-aesthetic-predictor) 的 `sac+logos+ava1-l14-linearMSE.pth`（Apache-2.0，约 3.7 MB）与 [OpenAI CLIP](https://github.com/openai/CLIP) 的 `ViT-L-14.pt`（MIT，约 890 MB）。手动下载评分头到模型目录。需要时执行以下命令安装依赖和下载编码器。
+
+```sh
+python -m pip install "torch>=2.6" torchvision pillow git+https://github.com/openai/CLIP.git
+python -c "import clip,os,pathlib; clip.load('ViT-L/14',device='cpu',download_root=os.getenv('IKUN_MODELS') or str(pathlib.Path.home()/'.cache/ikun'))"
+```
+
+2. 备选 [idealo NIMA MobileNet](https://github.com/idealo/image-quality-assessment/tree/master/models/MobileNet)（Apache-2.0）。执行 `python -m pip install tensorflow pillow`，将 `weights_mobilenet_aesthetic_0.07.hdf5`（约 13 MB 参数，完整文件可能含训练状态）放在同一目录。
+3. 预检只提示。每镜独立子进程推理，优先 LAION，失败尝试已配好的 NIMA，每个后端超时 60 秒。无模型、依赖损坏、推理失败或有效帧不足时在报告中注明仅客观数据。首次配置后用新目录运行 `python -B ikun-video-production/scripts/quality.py 视频路径 报告目录`，检查 `quality.json` 中的 `aesthetic.status/mean/peak`。已缓存的旧审片记录要重新分析才会出现模型分数。
 
 ## 一句话安装
 
@@ -39,13 +61,13 @@ npx --yes skills add rayray678/ikun-video-production-codex --skill ikun-video-pr
 | [ChatCut Desktop](https://chatcut.io/docs/agent-plugin) | 安装、登录，在「这台电脑上的 Agent」确认 Codex 已连接。新会话须能发现 `chatcut_desktop` 本地工具。 |
 | [FFmpeg 与 FFprobe](https://ffmpeg.org/download.html) | 使用包含 libvidstab 的完整版本，`ffmpeg -filters` 须同时列出 `vidstabdetect` 和 `vidstabtransform`。 |
 | [Node.js](https://nodejs.org/en/download) | 安装满足 HyperFrames 要求的 LTS 版本，确认 Node.js、npm、npx 可运行。 |
-| [HyperFrames](https://hyperframes.heygen.com/guides/with-codex) | 执行 `npx hyperframes skills update`，核实 `~/.agents/skills/hyperframes/SKILL.md` 可读。 |
+| [HyperFrames](https://hyperframes.heygen.com/guides/with-codex) | 执行 `npx hyperframes skills update`，按预检报告核实实际生效路径，检查同名副本。 |
 
-## v2.3.1 执行与验收
+## v2.3.2 执行与验收
 
 本版按当前 Codex 会话检查 12 个 ChatCut 工具。重新预检后用最新报告接续项目。每条视频首次执行先创建空白工程，固定工程和时间线标识。导入默认关闭云端转写，需要时先针对该文件取得用户明确同意。
 
-**已在 Windows 的 ChatCut Desktop 0.12.31 验证本地排轨与回读。** 合成彩条、透明动效、正弦音和单句字幕通过排轨验收。颠倒动效层级、缩短底片时均被拦截。其他版本或复杂响应结构不匹配时停止并保留原始响应。未验证剪映实际导出。
+**历史验证范围为 v2.3.1 在 Windows 的 ChatCut Desktop 0.12.31 本地排轨与回读。v2.3.2 只做离线检查，尚待原片和工程验证。** 合成彩条、透明动效、正弦音和单句字幕通过排轨验收。颠倒动效层级、缩短底片时均被拦截。其他版本或复杂响应结构不匹配时停止并保留原始响应。未验证剪映实际导出。
 
 | 制作环节 | 脚本检查和输出 |
 | --- | --- |
@@ -71,7 +93,7 @@ npx --yes skills add rayray678/ikun-video-production-codex --skill ikun-video-pr
 
 - **ChatCut 排轨 + 剪映专业版无损交接（不抢剪映窗口、导出 0 丢转场）**：
   - 由本地 `chatcut_desktop` MCP 新建全新空白工程（严禁列举、打开、克隆或参考任何其他草稿），方便你同时在剪映里手动修改其他草稿互不冲突。
-  - **防导出剪映丢转场机制**：严禁使用剪映不兼容的 ChatCut 独占转场；需要柔和叠化时改用**跨轨 0.4s–0.8s 重叠 + 不透明度淡入关键帧**（导进剪映自由层级 100% 保留），或留**纯硬切**进剪映 3 秒「应用到全部」。
+  - **防导出剪映丢转场机制**：严禁使用剪映不兼容的 ChatCut 独占转场；需要柔和叠化时改用**跨轨 0.4s–0.5s 重叠 + 不透明度淡入关键帧**（导进剪映自由层级 100% 保留），或留**纯硬切**进剪映 3 秒「应用到全部」。
 - **文案优先智能访谈**：Phase 3 第一题优先要文案——有文案直接参考文案定重点、跳过卖点追问；仅无文案的纯画面视频才从酒店资料中问卖点。
 - **四大风格每条直问（绝不写死）**：每条视频逐项确认「视频风格与节奏」「动效与字幕风格」「每次全新的专属片尾动效 `HF-END`」「音乐风格与氛围」。
 - **严禁横竖屏拉伸 + 丝滑跨方向分屏拼贴动效**：审片强制识别含手机旋转元数据在内的真实方向；`ffmpeg` 严禁强行拉伸（保持原始 `DAR` 与 `SAR=1:1`），ChatCut 中锁死等比缩放（`scaleX == scaleY`）。支持横屏三竖格、竖屏三横格（或双格）拼贴，配交错丝滑入场、微幅慢推漂移与独立 V3 透明细线边框。
@@ -96,6 +118,7 @@ npx --yes skills add rayray678/ikun-video-production-codex --skill ikun-video-pr
     ├── scripts/                  # 执行、验收和共用代码
     ├── tests/                    # 离线回归测试
     └── references/
+        ├── quality.json
         ├── automation.md
         ├── tool-preflight.md
         ├── interview-checklist.md

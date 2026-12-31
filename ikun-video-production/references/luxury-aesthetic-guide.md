@@ -44,7 +44,7 @@ ALWAYS ask the user which motion style they want for THIS video (offer 3-4 optio
 - Follow the user's exact visual reference, brand manual, typography, motion energy, and caption styling.
 
 ### Mandatory Unique Ending Motion (`HF-END`: Every Video Different, ALWAYS Ask User)
-EVERY video MUST finish with a dedicated bespoke closing motion (`3.5s-6.0s`, or user-specified duration) kept strictly separate from V1 footage (transparent alpha `.mov` on V3 when overlaying final shot, OR standalone full-frame card on V2 with zero baked V1 footage). **NEVER repeat the same ending twice** and **ALWAYS ask the user directly in Phase 3** (offer 3 fresh rotated options matched to the chosen Motion/Video Style + Custom):
+EVERY video MUST finish with a dedicated bespoke closing motion (V3 `3.5s-6.0s`, approved isolated V2 ≤2s, or user-specified duration) kept strictly separate from V1 footage (transparent alpha `.mov` on V3 when overlaying final shot, OR standalone full-frame card on V2 with zero baked V1 footage). **NEVER repeat the same ending twice** and **ALWAYS ask the user directly in Phase 3** (offer 3 fresh rotated options matched to the chosen Motion/Video Style + Custom):
 1. **Architectural Hairline Aperture (建筑画框收束落版)**: Thin frame/corner lines draw in gently around hotel name & coordinates over fading final shot.
 2. **Silk / Matte Veil Dissolve (丝幕/哑光渐融落版)**: Soft translucent veil deepens over final slow shot as brand lockup lifts from a hairline mask.
 3. **Textured Signature End-Card (典藏质感全屏落版)**: Dissolves to a full-frame textured card (warm ivory, obsidian, or brand color) with logo, title, and location/CTA.
@@ -61,10 +61,10 @@ EVERY video MUST finish with a dedicated bespoke closing motion (`3.5s-6.0s`, or
 
 ALWAYS ask the user which Video Style they want for THIS video (offer 3-4 options + Custom).
 **Universal Long-Take & Slow-Motion Rule**: Unless the user explicitly requests rapid montage cutting, NEVER chop a single sentence into multiple frantic cuts. Holding **1 smooth slow-motion shot for 1 full sentence** or **1 continuous long take spanning 2 consecutive sentences (6s-12s+)** is encouraged whenever the clip stays steady and visually matches all covered lines.
-**JianYing Pro Handoff Rule**: NEVER use incompatible ChatCut-exclusive transitions! Use clean hard cuts (for 1-click JianYing `应用到全部`) OR lossless cross-track `0.4s-0.8s` overlap + opacity fade-in (`0% -> 100%`) dissolves.
+**JianYing Pro Handoff Rule**: NEVER use incompatible ChatCut-exclusive transitions! Use clean hard cuts (for 1-click JianYing `应用到全部`) OR lossless cross-track `0.4s-0.5s` overlap + opacity fade-in (`0% -> 100%`) dissolves.
 
 1. **Ultra-Luxury Brand Film (顶奢品牌宣传片风)**
-   - Unhurried slow-motion shots and continuous long takes (`4s-12s+`, comfortably holding 1-2 full sentences per shot), architectural symmetry & golden/blue-hour light priority, `Wide -> Medium -> Detail -> Hero` progression, **clean hard cuts or lossless cross-track `0.4s-0.8s` opacity dissolves ONLY** (ban flashy wipes/spins/zooms).
+   - Unhurried slow-motion shots and continuous long takes (`4s-12s+`, comfortably holding 1-2 full sentences per shot), architectural symmetry & golden/blue-hour light priority, `Wide -> Medium -> Detail -> Hero` progression, **clean hard cuts or lossless cross-track `0.4s-0.5s` opacity dissolves ONLY** (ban flashy wipes/spins/zooms).
 2. **Lifestyle Resort Showcase / Xiaohongshu Vibe (质感度假种草 / 氛围旅拍风)**
    - Relaxed `3.5s-8s` smooth slow-motion shots (1 shot per 1-2 sentences where fitting), sunlit lifestyle & sensory details (pool, breakfast, view, linen), clean cuts + occasional lossless opacity dissolves.
 3. **Crisp Room Tour / High-Retention Commercial (节奏明快探店 / 高转化商业风)**
@@ -101,7 +101,7 @@ NEVER drop 3 static clips abruptly onto screen at once! Choreograph every multi-
    - Render the thin `1px` hairline dividers (which smoothly draw in right as the panels settle), subtle corner frame ticks, soft edge vignette, or minimal verbatim micro-labels as a **standalone transparent-alpha V3 HyperFrames `.mov` file** (`hf-split-xx.mov`), NEVER baked into the video clips!
 4. **Unified Color & Smooth Exit**:
    - Tightly match exposure, white balance, and color temperature across all 2-3 clips inside the same collage so they look shot together.
-   - Exit with a cohesive soft opacity fade-out (`0.5s-0.8s`) into the next full-frame shot.
+   - Exit with a cohesive soft opacity fade-out (`0.4s-0.5s`) into the next full-frame shot.
 5. **Non-Destructive ChatCut Track Architecture (Preserved in JianYing Pro Free Layer Mode)**:
    - Stack the 2-3 full-length native-aspect clips independently on adjacent ChatCut tracks (`V1a / V1b / V1c`) with uniform scale + clean rectangular mask/crop + smooth position/scale/opacity keyframes, topped by the decoupled V3 alpha divider overlay - so the user can swap, trim, or reframe ANY single panel inside ChatCut or exported JianYing Pro without losing the other panels or the V3 divider motion!
 

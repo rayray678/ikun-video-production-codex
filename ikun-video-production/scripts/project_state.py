@@ -11,6 +11,7 @@ from preflight import validate
 import check_copy
 import chatcut
 import storyboard
+import selection
 
 STYLES = ("video", "motion", "HF-END", "music")
 DEFER = re.compile(
@@ -136,8 +137,10 @@ def revision(project, state):
             source = local(project, WORK + "/script-transcript.txt")
         diff = check_copy.check(source.read_text(encoding="utf-8-sig"), locked["captions"])
         require(diff["ok"], f"确认正文与锁定字幕逐字不符 {diff['changes'][:8]}")
-    storyboard.parse(plan, selected, locked, script["mode"] == "script")
-    data = {name: digest(local(project, name)) for name in (PLAN, BRIEF, REVIEW, copy_file)}
+    shots = storyboard.parse(plan, selected, locked, script["mode"] == "script")
+    selection.validate(project, state, shots, plan)
+    data = {name: digest(local(project, name)) for name in (PLAN, BRIEF, REVIEW, copy_file,
+                                                           selection.BOOK, selection.RESULT)}
     if script["mode"] == "script" and Path(script["path"]).suffix.lower() not in (".txt", ".md"):
         data["transcript"] = digest(source)
     data.update(script=script, styles=state["styles"])

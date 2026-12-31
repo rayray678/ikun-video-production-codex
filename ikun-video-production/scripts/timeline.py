@@ -92,7 +92,12 @@ def verify(root, state, data, raw, used, fingerprints=None):
                 bgm = True
             else:
                 verify_asset(root, bound, item)
-            if group == "v1" or (group == "hf" and role == "V2" and item.get("shot") in cards):
+            if role == "V2":
+                require(item.get("shot") in cards and length <= 2*fps, "未批准整屏或时长超过 2 秒")
+                row = next(r for r in storyboard.shot_rows(local(root, PLAN).read_text("utf-8-sig"))
+                           if r[0] == item["shot"])
+                require(item["id"] in re.split(r"[\s，,、]+", row[7]), "整屏编号与批准分镜不符")
+            if group == "v1" or role == "V2":
                 shot = item["shot"]
                 if group == "v1":
                     pair = (shot, item["id"])

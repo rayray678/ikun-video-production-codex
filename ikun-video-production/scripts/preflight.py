@@ -1,5 +1,6 @@
 """Probe local dependencies and the current client's advertised MCP tools, read-only."""
 import argparse
+import aesthetic
 import hashlib
 import tempfile
 import uuid
@@ -50,7 +51,7 @@ def codex_diagnostic():
                     return r["result"]
             raise ValueError("Codex 连接中断")
     try:
-        send("initialize", {"clientInfo": {"name": "ikun_preflight", "version": "2.3.1"}}, 1)
+        send("initialize", {"clientInfo": {"name": "ikun_preflight", "version": "2.3.2"}}, 1)
         send("initialized", {})
         result = send("mcpServerStatus/list", {"serverName": "chatcut_desktop",
                       "detail": "toolsAndAuthOnly"}, 2)
@@ -88,11 +89,21 @@ def filters():
 
 
 def hyperframes():
-    path = Path.home() / ".agents/skills/hyperframes/SKILL.md"
-    parts = path.read_text(encoding="utf-8-sig").split("---", 2)
-    require(len(parts) == 3 and re.search(r'(?m)^name:\s*["\x27]?hyperframes["\x27]?\s*$',
-            parts[1]) and parts[2].strip(), "HyperFrames 入口无效")
-    return str(path)
+    roots = [Path.home()/".agents", Path.home()/".codex"]
+    if os.getenv("CODEX_HOME"):
+        roots.append(Path(os.environ["CODEX_HOME"]))
+    paths = list(dict.fromkeys((root/"skills/hyperframes/SKILL.md").resolve() for root in roots))
+    found = [p for p in paths if p.is_file()]
+    for path in found:
+        try:
+            parts = path.read_text(encoding="utf-8-sig").split("---", 2)
+        except (OSError, UnicodeError):
+            continue
+        if len(parts) == 3 and re.search(r'(?m)^name:\s*["\x27]?hyperframes["\x27]?\s*$',
+                                        parts[1]) and parts[2].strip():
+            return dict(path=str(path), warnings=["重复安装 " + ", ".join(map(str, found))]
+                        if len(found) > 1 else [])
+    raise ValueError("HyperFrames 入口缺失或无效 " + ", ".join(map(str, paths)))
 
 
 def session_key():
@@ -154,6 +165,10 @@ def collect(session_tools=None, diagnose=False, *, diagnostic_only=False):
     check("chatcut_desktop", session, "安装并登录 ChatCut Desktop，连接 Codex 后新开会话，传入该会话实测工具清单")
     result = (finish_attempt(run_id, checks) if run_id else
               {"schema": SCHEMA, "checks": checks, "ok": False})
+    try:
+        result["optional_aesthetic"] = aesthetic.notice()
+    except Exception:
+        result["optional_aesthetic"] = "仅客观数据，未能检查可选模型"
     if diagnose:
         try:
             result["separate_codex_only"] = codex_diagnostic()

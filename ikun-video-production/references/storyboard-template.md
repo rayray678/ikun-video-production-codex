@@ -83,13 +83,13 @@ After approval, **COPY (never move) ONLY `YES` items** into `<project-folder>/` 
 
 ## 9. Shot-by-Shot Storyboard (Zero-Stretch + Animated Multi-Panel + Full-Length V1 Soft Trim + Decoupled V3 Alpha + `HF-END`)
 
-下表仅为构思示例，不能直接提交。按 `references/automation.md` 替换第 9 节全部示例。每镜填写真实起止时间，底片栏标明审片编号、原速区间与变速倍数，例如 `clip-0001[00:01-00:05.5]@0.5x`。多格分别写编号。纯 V2 整屏卡的底片栏只写 `V2`，动效栏也须注明 V2。无内容的其他单元格填「无」。
+下表仅为构思示例，不能直接提交。按 `references/automation.md` 替换第 9 节全部示例。每镜填写真实起止时间，底片栏标明审片编号、原速区间与变速倍数，例如 `clip-0001[00:01-00:05.5]@0.5x`。多格分别写编号。按网页结果填镜号与素材区间。单独批准的整屏卡须单列、≤2 秒且不叠实拍，底片栏只写 `V2`，动效栏写 `V2 整屏 HF-END` 或对应编号。无内容的其他单元格填「无」。
 
 | Shot | Timecode | Scale / Layout | Exact Verbatim Script Line(s) Covered | Inspected Visual Match | V1 Full-Length Clip(s) + Motion / Reframe + ChatCut Soft In/Out | Color Action (Full-Clip 灰片 / Match) | V2 / V3 Decoupled HyperFrames (Alpha) | JianYing-Safe Transition & Audio |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 01 | 00:00-00:09.0 | Wide (Long Take) | "Sentence 1... Sentence 2..." *(2 sentences, 1 continuous shot)* | Golden-hour drone glide across resort & infinity pool | `drone_pool.mp4 (9:16 Native; Full clip; ChatCut V1 trim 00:01-00:05.5 @ 0.5x)` | Full-clip D-Log -> Chosen Look | `V3 HF-01: Opener (Alpha)` | Clean cut or 0.5s cross-track opacity fade |
 | 02 | 00:09.0-00:15.5 | 3-Panel Vertical Triptych (Animated) | "Sentence 3..." *(3 cohesive 16:9 shots stacked in 9:16)* | Ocean view + infinity pool + terrace dining (3 wide bands) | `V1a/V1b/V1c: wide_01/02/03.mp4 (Full clips, scaleX=scaleY; 0.18s staggered ease-out slide + 3% slow drift)` | Tightly matched WB/exp across all 3 panels | `V3 HF-SPLIT-01: 1px Hairline Dividers (Alpha)` | Silky staggered reveal -> opacity fade |
-| END | `<tail 4.5s>` | Hero / Card | *(no VO / breathing room)* | Final hero view or custom end-card | `<full-length native-aspect finale clip on V1, or empty V1 for V2 card>` | Matched final anchor | **`V3 Alpha / V2 Card HF-END`** | Opacity fade + BGM swell & fade-out |
+| END | `<tail V3 4.5s or V2 ≤2s>` | Hero / Card | *(no VO / breathing room)* | Final hero view or custom end-card | `<full-length native-aspect finale clip on V1, or empty V1 for V2 card>` | Matched final anchor | **`V3 Alpha / V2 Card HF-END`** | Opacity fade + BGM swell & fade-out |
 
 ## 10. Fresh Decoupled HyperFrames Asset List (100% Standalone Alpha + Verbatim Copy + Mandatory `HF-END`)
 
@@ -97,7 +97,7 @@ After approval, **COPY (never move) ONLY `YES` items** into `<project-folder>/` 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | HF-01 | `V3 Standalone Alpha (.mov ProRes 4444)` | 4.0s | Exact verbatim hotel name + eyebrow copy | `<Matches chosen Motion Style; background: transparent>` | `05_work/hyperframes-assets/hf-01.mov` |
 | HF-SPLIT-01 | `V3 Standalone Alpha (.mov ProRes 4444)` | 6.5s | *(hairline dividers / optional micro-label)* | `1px hairline dividers draw in synced to 3-panel staggered settle; 0 baked V1` | `05_work/hyperframes-assets/hf-split-01.mov` |
-| **HF-END** | **`V3 Standalone Alpha / V2 Full Card`** | **4.5s** | **Exact verbatim closing lockup / quote / CTA** | **<User-chosen unique ending choreography; 0 baked V1 footage>** | **`05_work/hyperframes-assets/hf-end.mov`** |
+| **HF-END** | **`V3 Standalone Alpha / V2 Full Card`** | **V3 4.5s / V2 ≤2s** | **Exact verbatim closing lockup / quote / CTA** | **<User-chosen unique ending choreography; 0 baked V1 footage>** | **`05_work/hyperframes-assets/hf-end.mov`** |
 
 ## 11. Post-Delivery Deliverables Preview
 

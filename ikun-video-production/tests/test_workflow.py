@@ -17,6 +17,7 @@ import check_duration
 import check_orientation
 import delivery_qa as qa
 import init_project
+import selection
 import inspect_footage
 import preflight
 import project_state as state
@@ -69,12 +70,24 @@ class Workflow(unittest.TestCase):
         init_project.init(self.root, mock_checks())
         state.interview(self.root, "visual", "庭院")
 
+    def pick(self):
+        records = read_json(self.root/REVIEW)
+        st = state.load(self.root)
+        slots = [dict(shot="01", title="色块", candidates=[
+            dict(id=r["id"],scene=1,composition="A",stability=18,match=8,reason="轮廓清楚",viewed=True)
+            for r in records if not r.get("withdrawn")])]
+        book = selection.build(self.root, st, records, slots)
+        selection.accept(self.root, st, records, dict(version=book["version"],
+                         picks=[dict(code="01-1", note="", reject=[], override=True)]))
+
     def prepared(self):
         self.begin()
         for name in state.STYLES:
             state.interview(self.root, "style", name, f"选择 {name}？", "1", "合成测试选项")
         generate(self.clip)
-        res = inspect_footage.inspect(self.root, [self.clip])
+        alternative = self.testdir/"alt.mp4"
+        generate(alternative, 1)
+        res = inspect_footage.inspect(self.root, [self.clip, alternative])
         self.assertTrue(res["ok"], res)
         records = read_json(self.root/REVIEW)
         r = records[0]
@@ -85,7 +98,10 @@ class Workflow(unittest.TestCase):
             state.reviewed(self.root)
         r.update(viewed=True, used=True, content="测试色块", composition="A",
                  shake="平稳", window="0-2s", grey="否，测试源", usable_seconds=2)
+        records[1].update(viewed=True, used=False, content="备用色块", composition="A",
+                          shake="平稳", window="0-1s", grey="否，测试源", usable_seconds=1)
         write(self.root/REVIEW, records)
+        self.pick()
         write(self.root / PLAN, "## 9. 分镜\n|镜号|时间|布局|字幕|画面|底片|色彩|动效|转场|\n"
               + "|---"*9 + "|\n|01|00:00-00:02|全屏|无|色块|clip-0001|原色|片尾|硬切|\n")
         write(self.root/BRIEF, "测试简报")
@@ -267,6 +283,9 @@ class Workflow(unittest.TestCase):
                                       items=[dict(id=item, assetId=asset, trackId=track,
                                                   startFrame=start, durationFrames=frames)]))
         wire.capture(root/manifest["readback"], target, raw["tracks"])
+        manifest["composite"]="05_work/_inspect/composite.mp4"
+        ff("-f","lavfi","-i","testsrc2=s=1080x1920:r=30:d=2","-preset","ultrafast",
+           root/manifest["composite"])
         write(root/qa.INPUT, manifest)
         return manifest, raw
 
@@ -326,7 +345,7 @@ class Workflow(unittest.TestCase):
         self.assertFalse(inspect_footage.inspect(self.root,[short])["ok"])
         with self.assertRaises(ValueError):
             state.update(self.root,"submit")
-        inspect_footage.inspect(self.root,[], "clip-0002", "用户已确认撤回短片")
+        inspect_footage.inspect(self.root,[], "clip-0003", "用户已确认撤回短片")
         self.assertTrue(state.update(self.root,"submit")["ok"])
 
     def test_bad_readback(self):
@@ -354,9 +373,9 @@ class Workflow(unittest.TestCase):
 
     def test_cross_track_bounds(self):
         item = {"type":"opacity","from":"V1","to":"V1b","opacity":[0,100]}
-        for seconds in (0.4,0.5,0.8):
+        for seconds in (0.4,0.5):
             qa.transition(dict(item,overlap=seconds))
-        for seconds in (0.39,0.81):
+        for seconds in (0.39,0.51,0.8,0.81):
             with self.assertRaises(ValueError):
                 qa.transition(dict(item,overlap=seconds))
         with self.assertRaises(ValueError):
