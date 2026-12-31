@@ -1,5 +1,8 @@
 """Probe local dependencies and the current client's advertised MCP tools, read-only."""
 import argparse
+import hashlib
+import tempfile
+import uuid
 import json
 import os
 import re
@@ -9,7 +12,12 @@ import subprocess
 import threading
 from common import cli, read_json, require, run, write
 
-REQUIRED = {"create_project", "push_asset", "edit_track", "manage_timelines"}
+REQUIRED = {
+    "create_project", "push_asset", "edit_track", "edit_item", "manage_timelines",
+    "target_project", "read_project", "get_active_project", "preview_timeline",
+    "inspect_item", "read_captions", "edit_captions",
+}
+SCHEMA = "ikun-preflight/2"
 CHECKS = {"ffmpeg", "ffprobe", "libvidstab", "node", "npm", "npx", "hyperframes", "chatcut_desktop"}
 
 
@@ -42,7 +50,7 @@ def codex_diagnostic():
                     return r["result"]
             raise ValueError("Codex 连接中断")
     try:
-        send("initialize", {"clientInfo": {"name": "ikun_preflight", "version": "2.3.0"}}, 1)
+        send("initialize", {"clientInfo": {"name": "ikun_preflight", "version": "2.3.1"}}, 1)
         send("initialized", {})
         result = send("mcpServerStatus/list", {"serverName": "chatcut_desktop",
                       "detail": "toolsAndAuthOnly"}, 2)
@@ -87,15 +95,47 @@ def hyperframes():
     return str(path)
 
 
+def session_key():
+    identity = os.getenv("CODEX_THREAD_ID") or os.getenv("CODEX_SESSION_ID") or os.getenv("IKUN_SESSION_ID")
+    require(identity and identity.strip(), "缺少本次会话标识，请从当前 Codex 会话重新预检")
+    key = [identity, os.getenv("CODEX_SESSION_ID"), os.getenv("CODEX_MCP_PARENT_PID")]
+    return hashlib.sha256(json.dumps(key).encode()).hexdigest()
+
+
+def receipt():
+    return Path(tempfile.gettempdir()) / "ikun-video-production" / (session_key() + ".json")
+
+
+def begin_attempt():
+    # Revoke the previous run before launching any probe, including probes that may crash.
+    run_id = uuid.uuid4().hex
+    write(receipt(), {"run": run_id, "ok": False})
+    return run_id
+
+
+def finish_attempt(run_id, checks):
+    report = dict(schema=SCHEMA, session=session_key(), run=run_id, checks=checks,
+                  ok=set(checks) == CHECKS and all(c["ok"] for c in checks.values()))
+    require(read_json(receipt())["run"] == run_id, "已启动另一轮预检，请使用最新结果")
+    write(receipt(), report)
+    return report
+
+
 def validate(report):
-    require(report.get("ok") is True and report.get("schema") == "ikun-preflight/1"
+    require(report.get("ok") is True and report.get("schema") == SCHEMA
             and set(report.get("checks", {})) == CHECKS, "请先通过 Phase 0 全部预检")
     for item in report["checks"].values():
         require(item.get("ok") is True and item.get("evidence"), "预检证据缺失")
     check_mcp(report["checks"]["chatcut_desktop"]["evidence"])
+    require(report.get("session") == session_key() and receipt().is_file(),
+            "预检已过期或来自其他会话，请重新预检并接续项目")
+    latest = read_json(receipt())
+    require(all(report.get(k) == latest.get(k) for k in ("schema", "run", "session", "ok", "checks"))
+            and latest.get("run"), "预检失败或已更新，请以本次通过的结果重新建档或接续")
 
 
-def collect(session_tools=None, diagnose=False):
+def collect(session_tools=None, diagnose=False, *, diagnostic_only=False):
+    run_id = None if diagnostic_only else begin_attempt()
     checks = {}
     def check(key, fn, repair):
         try:
@@ -112,8 +152,8 @@ def collect(session_tools=None, diagnose=False):
         require(session_tools, "未提供当前会话工具清单")
         return check_mcp(read_json(session_tools))
     check("chatcut_desktop", session, "安装并登录 ChatCut Desktop，连接 Codex 后新开会话，传入该会话实测工具清单")
-    result = {"schema": "ikun-preflight/1", "checks": checks,
-              "ok": all(item["ok"] for item in checks.values())}
+    result = (finish_attempt(run_id, checks) if run_id else
+              {"schema": SCHEMA, "checks": checks, "ok": False})
     if diagnose:
         try:
             result["separate_codex_only"] = codex_diagnostic()
@@ -128,7 +168,8 @@ def main():
     p.add_argument("--diagnose-codex", action="store_true")
     p.add_argument("--out", type=Path)
     args = p.parse_args()
-    result = collect(args.session_tools, args.diagnose_codex)
+    result = collect(args.session_tools, args.diagnose_codex,
+                     diagnostic_only=args.diagnose_codex and not args.session_tools and not args.out)
     if args.out:
         write(args.out, result)
     return result

@@ -9,6 +9,14 @@
 | Node.js | 执行 `node --version` 并核对 [HyperFrames 对 Codex 的运行要求](https://hyperframes.heygen.com/guides/with-codex)（Node.js 22.19 或以上），确认 `npm --version`、`npx --version` 可运行。 | 安装满足要求的 [Node.js LTS](https://nodejs.org/en/download) 和随附的 npm，重开终端。在 Windows 上可用 `npm.cmd` 和 `npx.cmd`。 |
 | HyperFrames skill | 在用户目录 `~/.agents/skills/` 下实际打开 `hyperframes/SKILL.md`，核对 `name: hyperframes` 和非空正文。可用有效的目录链接。仅 CLI 存在、项目局部副本、空目录或失效链接均不通过。 | 按 [官方安装指南](https://hyperframes.heygen.com/guides/skills) 执行 `npx hyperframes skills update`，核实共享目录中的入口文件，再开新对话。 |
 
+### 当前会话必须发现的 12 个工具
+
+- 工程与导入需要 `create_project`、`target_project`、`read_project`、`get_active_project`、`push_asset`。
+- 时间线、轨道和片段编辑需要 `manage_timelines`、`edit_track`、`edit_item`。
+- 时间线及片段核对需要 `preview_timeline`、`inspect_item`。字幕读写需要 `read_captions`、`edit_captions`。
+
+缺任何一项都停在 Phase 0。只查工具定义，禁止调用工程工具探测。工作中不能用当前窗口代替绑定目标，禁止 `list_projects`。运行新版预检会使本会话旧记录立即失效，重新通过后用最新报告接续项目。若仅独立进程可见，确认 ChatCut 已连接 Codex，检查 `~/.codex/config.toml` 中 `[mcp_servers.chatcut_desktop]`，新开对话，仍不可见则重启 Codex 后复检。
+
 - 严禁通过列举、打开、克隆或新建工程测试连接。若无法无副作用地验证，标为「无法验证」，说明缺少的证据。
 - 回复时逐项列出实测版本、滤镜、技能路径和 MCP 工具可见性。只给未通过项附修复步骤。禁止用手写工程、脚本模拟时间轴或静态效果顶替缺失工具，禁止声称已经排轨。
 - 全部通过后才能继续。执行中工具失联也要停下，报告最后一次可验证的操作和未完成项，修复并复检后从已核实的位置继续。不要为恢复进度查找其他草稿。

@@ -8,11 +8,23 @@ import shutil
 from common import (BRIEF, PLAN, REVIEW, STATE, WORK, cli, digest, local, nonempty,
                     invalidate, number, read_json, require, write)
 from preflight import validate
+import check_copy
+import chatcut
+import storyboard
 
 STYLES = ("video", "motion", "HF-END", "music")
-AMBIGUOUS = re.compile(
-    r"(按|照|沿用|和|用|跟)(上次|上回|之前|上条|以前)|随便|你(?:来|帮我|看着|自己)?(?:选|定|决定|安排|做主)"
-    r"|看着办|同上|默认|待定|以后再说|都行|无所谓|you decide|same as (?:last|before)", re.I)
+DEFER = re.compile(
+    r"(?:四(?:个|大)风格|这次|这条|就)?(?:"
+    r"(?:按|照|沿用|和|用|跟)(?:上次|上回|之前|上条|以前)(?:一样|的)?|"
+    r"照旧|随你|随便|你(?:来|帮我|看着|自己)?(?:选|定|决定|安排|做主)|"
+    r"看着办|同上|默认|待定|以后再说|都行|无所谓|you decide|same as (?:last|before)"
+    r")(?:就行|就好|吧|啊|啦|了)?", re.I)
+
+
+def deferred(text):
+    # Only reject a reply made entirely of deferrals. Codex judges relevance to the question.
+    clauses = [part.strip() for part in re.split(r"[,，。.!！?？;；、\n]+", text) if part.strip()]
+    return not clauses or all(DEFER.fullmatch(part) for part in clauses)
 
 
 def load(project):
@@ -50,7 +62,7 @@ def interview(project, action, *values):
         key, question, reply, choice = values
         require(state.get("script"), "先问文案")
         require(key == next_style(state), f"下一题必须是 {next_style(state)}")
-        require(nonempty(question) and all(nonempty(v) and not AMBIGUOUS.search(v)
+        require(nonempty(question) and all(nonempty(v) and not deferred(v)
                     for v in (reply, choice)), "请直接提问并取得明确答复")
         require(not choice.strip().isdigit(), "选项编号要对应具体设计")
         require(all(question != item["question"] for item in state["styles"].values()),
@@ -104,21 +116,11 @@ def reviewed(project, copies=None):
 def revision(project, state):
     ready(state)
     copies = state.get("copies", {})
-    reviewed(project, copies)
+    selected = reviewed(project, copies)
     script = state["script"]
     if script["mode"] == "script":
         check_source(project, script["path"], script["hash"], copies.get("script"))
     plan = local(project, PLAN).read_text(encoding="utf-8-sig")
-    section = re.search(r"(?ms)^##\s+9[.、\s].*?\n(.*?)(?=^##\s|\Z)", plan)
-    require(section, "缺少模板第 9 节分镜表")
-    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")]
-            for line in section.group(1).splitlines() if line.strip().startswith("|")]
-    require(len(rows) >= 3 and len(rows[0]) == 9 and
-            all(re.fullmatch(":?-+:?", s) for s in rows[1]) and
-            all(len(row) == 9 and all(nonempty(row[i]) for i in (0, 1, 4, 5))
-                for row in rows[2:]), "第 9 节须有九列与实际镜头行，包含时间、内容和底片")
-    require(any(re.search(r"\d+:\d+|\d+\s*(s|秒)", row[1]) for row in rows[2:]),
-            "分镜中没有实际时间码")
     require(local(project, BRIEF).read_text(encoding="utf-8-sig").strip(), "项目简报为空")
     copy_file = WORK + "/approved-copy.json"
     locked = read_json(local(project, copy_file))
@@ -127,7 +129,17 @@ def revision(project, state):
             "须锁定已确认字幕和动效文案，含 HF-END")
     if script["mode"] == "script":
         require(nonempty(locked["captions"]), "文案模式不能空字幕")
+        source = (local(project, copies["script"]) if "script" in copies else Path(script["path"]))
+        if source.suffix.lower() not in (".txt", ".md"):
+            require(locked.get("transcript_source_sha256") == script["hash"],
+                    "请核对原文档并记录与确认正文对应的原件 SHA-256")
+            source = local(project, WORK + "/script-transcript.txt")
+        diff = check_copy.check(source.read_text(encoding="utf-8-sig"), locked["captions"])
+        require(diff["ok"], f"确认正文与锁定字幕逐字不符 {diff['changes'][:8]}")
+    storyboard.parse(plan, selected, locked, script["mode"] == "script")
     data = {name: digest(local(project, name)) for name in (PLAN, BRIEF, REVIEW, copy_file)}
+    if script["mode"] == "script" and Path(script["path"]).suffix.lower() not in (".txt", ".md"):
+        data["transcript"] = digest(source)
     data.update(script=script, styles=state["styles"])
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
@@ -136,6 +148,8 @@ def gate(project):
     state = load(project)
     require(state["phase"] == "approved" and state.get("approval"), "尚未批准分镜，停止执行")
     try:
+        if "chatcut" in state:
+            chatcut.binding(project, state)
         require(state["approval"]["revision"] == revision(project, state) == state["submitted"],
                 "分镜、简报或审片内容已变化，须重新提交并批准")
     except (ValueError, OSError, KeyError, TypeError):
@@ -198,7 +212,9 @@ def update(project, action, *values):
     elif action in ("gate", "copy"):
         state = gate(project)
         if action == "gate":
-            return {"ok": True, "approved": state["submitted"]}
+            bound = state.get("chatcut")
+            return {"ok": True, "approved": state["submitted"],
+                    "chatcut": {k: bound[k] for k in ("projectId", "timelineId")} if bound else None}
         if state.get("copies"):
             return {"ok": True, "copies": state["copies"], "reused": True}
         copies = {r["id"]: copied(project, r["source"], "03_footage", r["sha256"])

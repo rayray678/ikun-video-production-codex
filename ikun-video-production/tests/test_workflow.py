@@ -1,5 +1,6 @@
 """Offline tests with generated local video fixtures. No MCP call, no actual delivery."""
 from pathlib import Path
+import os
 import shutil
 import sys
 import tempfile
@@ -8,6 +9,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import chatcut
 import check_alpha
 import check_copy
 import check_duration
@@ -38,9 +40,9 @@ def alpha(path, size="320x180", style="partial"):
 
 def mock_checks():
     # Test-only inputs, never installed as project evidence.
-    return dict(schema="ikun-preflight/1", ok=True,
-                checks={k:{"ok":True, "evidence": sorted(preflight.REQUIRED) if k == "chatcut_desktop"
-                            else "synthetic-test"} for k in preflight.CHECKS})
+    checks = {k: {"ok": True, "evidence": sorted(preflight.REQUIRED) if k == "chatcut_desktop"
+                  else "synthetic-test"} for k in preflight.CHECKS}
+    return preflight.finish_attempt(preflight.begin_attempt(), checks)
 
 
 class Workflow(unittest.TestCase):
@@ -48,6 +50,13 @@ class Workflow(unittest.TestCase):
         self.base = Path(tempfile.gettempdir()).resolve()
         self.testdir = self.base / ("ikun-unit-" + uuid4().hex)
         self.testdir.mkdir()
+        # Never revoke a live Codex preflight while executing offline fixtures.
+        env = patch.dict(os.environ, CODEX_THREAD_ID=uuid4().hex)
+        tmp = patch("preflight.tempfile.gettempdir", return_value=str(self.testdir))
+        env.start()
+        tmp.start()
+        self.addCleanup(env.stop)
+        self.addCleanup(tmp.stop)
         self.root = self.testdir / "合成 测试"
         self.clip = self.testdir / "未命名 01.mp4"
 
@@ -226,21 +235,49 @@ class Workflow(unittest.TestCase):
             with self.assertRaises((ValueError, KeyError)):
                 qa.transition(item)
 
-    def test_full_delivery_fixture_and_failed_readback(self):
+    def timeline_fixture(self):
         token = self.approve()
         root = self.root
         work = root / WORK
         mov = "05_work/hyperframes-assets/end.mov"
         alpha(root / mov, "1080x1920")
-        write(work / "_inspect/readback.json", {"project_id":"fixture-only",
-              "tracks":[{"clips":[{"id":"test V1"}]},{"clips":[{"id":"test V3"}]}]})
-        manifest = dict(revision=token, project_id="fixture-only", new_empty=True,
-                        readback="05_work/_inspect/readback.json", canvas=[1080,1920],
-                        v1=[dict(id="clip-0001", track="V1", file="03_footage/"+self.clip.name,
-                                 speed=1, scaleX=1, scaleY=1, transition="cut")],
-                        hf=[dict(id="HF-END",text="测试片尾",track="V3",file=mov)],
-                        captions=[],audio=[],chatcut_bgm=True,review={},covers={})
-        write(root/qa.INPUT,manifest)
+        target = dict(projectId="fixture-only", timelineId="timeline-test")
+        write(root/chatcut.CREATED, target)
+        write(root/chatcut.EMPTY, dict(**target, tracks=[]))
+        chatcut.bind(root, state.gate(root), 30)
+        raw = dict(**target, tracks=[])
+        manifest = dict(revision=token, project_id=target["projectId"], timeline_id=target["timelineId"],
+                        new_empty=True, readback="05_work/_inspect/readback.json", canvas=[1080,1920],
+                        v1=[], hf=[], captions=[], audio=[], chatcut_bgm=True, review={}, covers={})
+        for role, group, start, frames, extra in [
+            ("V1", "v1", 0, 60, dict(shot="01", id="clip-0001", file="03_footage/"+self.clip.name,
+                                     speed=1, scaleX=1, scaleY=1, transition="cut")),
+            ("V3", "hf", 51, 9, dict(id="HF-END", text="测试片尾", file=mov)),
+            ("A2", "audio", 0, 60, dict(builtin=True))]:
+            asset, track, item = "asset-" + role, "track-" + role, "item-" + role
+            if "file" in extra:
+                prep = chatcut.prepare(root, state.gate(root), extra["file"])
+                self.assertTrue(prep["push_asset"]["skipTranscription"])
+                write(root/prep["save_response"], dict(assetId=asset))
+                chatcut.register(root, state.gate(root))
+            manifest[group].append(dict(track=role, track_id=track, item_id=item, asset_id=asset,
+                                        start_frame=start, duration_frames=frames, **extra))
+            raw["tracks"].append(dict(id=track, order=len(raw["tracks"]), type="audio" if group == "audio" else "video",
+                                      items=[dict(id=item, assetId=asset, trackId=track,
+                                                  startFrame=start, durationFrames=frames)]))
+        write(root/manifest["readback"], raw)
+        write(root/qa.INPUT, manifest)
+        return manifest, raw
+
+    def review_note(self, key):
+        path = self.root/WORK/"_inspect/readback.json"
+        return dict(passed=True, object="合成样本 " + key, result="离线测试已核对对应样本 " + key,
+                    evidence=dict(readback="/tracks/0/items/0", sha256=digest(path)))
+
+    def test_full_delivery_fixture_and_failed_readback(self):
+        manifest, _ = self.timeline_fixture()
+        root = self.root
+        work = root / WORK
         result = qa.audit(root,"edit")
         self.assertEqual(result["status"],"REVIEW_REQUIRED",result)
         write(work / "publish-copy.md",
@@ -253,7 +290,7 @@ class Workflow(unittest.TestCase):
         for stage in ("edit", "publish", "final"):
             report = qa.audit(root, stage)
             self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
-            manifest["review"].update({k:"synthetic-test-only" for k in report["pending"]})
+            manifest["review"].update({k:self.review_note(k) for k in report["pending"]})
             write(root/qa.INPUT,manifest)
             report = qa.audit(root,stage)
             self.assertTrue(report["ok"],report)
@@ -263,7 +300,7 @@ class Workflow(unittest.TestCase):
         manifest["review"]["glyphs"]="未复核 TEST-ONLY"
         write(root/qa.INPUT,manifest)
         self.assertEqual(qa.audit(root,"final")["status"], "REVIEW_REQUIRED")
-        manifest["review"]["glyphs"]="synthetic-test-only"
+        manifest["review"]["glyphs"]=self.review_note("glyphs")
         manifest["covers"]["cover-portrait-9x16.png"]["bounds"][0][1]=0
         write(root/qa.INPUT,manifest)
         self.assertFalse(qa.audit(root,"final")["ok"])
@@ -298,7 +335,7 @@ class Workflow(unittest.TestCase):
                     dict(project_id="p",isError=True,tracks=[{"clips":[1]}])]:
             write(path,raw)
             with self.assertRaises(ValueError):
-                qa.validate_readback(path,"p")
+                qa.timeline.validate_readback(path, dict(projectId="p", timelineId="tl"))
 
     def test_verified_workspace_copy_survives_offline_source(self):
         self.approve()

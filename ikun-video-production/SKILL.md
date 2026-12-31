@@ -3,7 +3,7 @@ name: ikun-video-production
 description: "酒店短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包、双画幅封面（竖屏和横屏）。适用于用酒店实拍素材制作新片，或继续本期酒店视频的审片、交付与修改。不用于非酒店视频、纯软件答疑、通用转码或与本期视频无关的文案和海报。"
 ---
 
-# ikun 酒店短视频制作 · Codex v2.3.0
+# ikun 酒店短视频制作 · Codex v2.3.1
 
 ## 各阶段必读文件
 
@@ -26,7 +26,7 @@ Python 3.10+ 可用时，先运行 `python -B scripts/read_phase.py 阶段编号
 
 以本技能目录为基准，按 `references/automation.md` 运行随附脚本。只在本期酒店项目和指定临时目录写运行记录，禁止向技能仓库写入素材、工程或单店记忆。
 
-- Phase 0 执行 `scripts/preflight.py`。Phase 1 必须通过 `scripts/init_project.py` 建档或接续，Phase 2 仍亲自读记忆。每条新视频用独立项目状态。
+- Phase 0 执行 `scripts/preflight.py`。Phase 1 必须通过 `scripts/init_project.py` 建档或接续，Phase 2 仍亲自读记忆。每条新视频用独立项目状态。每次重新预检立即撤销旧结果，复检通过后也要用最新报告接续。
 - Phase 3 用 `scripts/project_state.py` 记录文案分支和四次独立问答。Phase 4 用 `scripts/inspect_footage.py` 抽帧，逐图查看后填写记录。提交分镜前锁定字幕和动效文字。先执行 `submit`，发完整表并硬停。只在用户批准后执行 `approve`。
 - Phase 5 和返修执行前先运行 `gate`。`copy` 只复制已核准素材和文案。处理时用 `scripts/check_orientation.py`、`scripts/check_duration.py`、`scripts/check_alpha.py`、`scripts/check_copy.py` 检查。ChatCut 真实回读后运行 `scripts/delivery_qa.py`，排轨、发布、双封面依次验收 `edit`、`publish`、`final`。返修更新清单再验收。
 - 命令失败、证据缺失、仍有未复核项就停止对应操作。禁止伪造问答、审批、回读或通过状态，禁止用脚本代替目视审片。脚本无法从聊天外独立鉴定用户答复，必须对照本轮原话。
@@ -35,7 +35,7 @@ Python 3.10+ 可用时，先运行 `python -B scripts/read_phase.py 阶段编号
 
 - 全流程有结构化提问工具就用，每次调用只传一道题。没有工具就用纯文本。两种方式都给选项编号，将推荐项排第一并标记 `1. (Recommended)`，允许用户自填。按参考文件选取适合本期的候选项，工具自带自由输入时无需重复添加自定义按钮。
 - **问完立即停下，等用户实际回答后才能继续。** 即使工具异步返回也必须等待。禁止合并提问、连续发题、边等边做、把超时或预选项当成答案。一个条目包含多个决定时拆开问。参考文件中的列表是候选库，不整表发给用户。
-- Phase 3 和 Phase 6A 的访谈均由本技能直接主持，无需外部访谈技能。四大风格必须每条视频逐一直接确认。只有在本次对话中已直问并得到本条视频的明确答复时才记为已答。用户预先给出的风格放在对应题中逐项确认。只说「按上次」「你定」或只给参考图时，仍要逐项提出具体选择并等确认，禁止推断。
+- Phase 3 和 Phase 6A 的访谈均由本技能直接主持，无需外部访谈技能。四大风格必须每条视频逐一直接确认。只有在本次对话中已直问并得到本条视频的明确答复时才记为已答。用户预先给出的风格放在对应题中逐项确认。只说「按上次」「你定」或只给参考图时，仍要逐项提出具体选择并等确认，禁止推断。脚本只过滤纯推脱答复。Codex 须判断原答是否解决当前问题，例如「默认竖屏不变」只确认画幅，不能确认音乐。未解决就留在本题，不写入已确认状态。
 
 ## Core Rules
 
@@ -128,7 +128,7 @@ Read `references/footage-and-color-guide.md`, `references/luxury-aesthetic-guide
    - Log visual content, composition (`A/B/C`, horizon tilt), orientation & 2/3-panel potential, stability (`Smooth Slow`, `Smooth Fast`, `Partial Stable` with ChatCut soft-trim window, `Shaky - Try Stabilize`, `Unsalvageable Shake`), slow-mo usable duration (**6s-12s+ long takes**), and color/`灰片` status.
    - Cross-check script vs. hotel docs: flag typos/mismatches for user decision; NEVER silently edit wording. Recheck tool availability per `references/tool-preflight.md` (do NOT check `gemini-api` CLI).
 3. **Script-to-Visual Mapping & Missing-Shot Gate**: Align VO to `01_script/` verbatim (or visual beats for no-script). Prefer same-orientation clips; group 2-3 cohesive cross-orientation clips into animated multi-panel layouts with decoupled V3 hairline dividers, OR Uniform Crop / Blurred-BG Fit; NEVER stretch. Map 1 shot/collage per 1-2 matching sentences; reserve tail room for `HF-END`. If ANY beat lacks usable clips: **STOP**, output a **Missing Shots Request Table**, and ask user to drop replacement clips.
-4. **Build Fresh Storyboard**: Save `<project-folder>/05_work/storyboard-plan.md` covering Style Anchor, `HF-END`, Verbatim Copy, Zero-Stretch & Multi-Panel Plan, Full-Length & Alpha Plan, JianYing-Safe Transition Plan, Missing-Shot Summary, BGM Plan, Media Copy Manifest, and Storyboard.
+4. **Build Fresh Storyboard**: Save `<project-folder>/05_work/storyboard-plan.md` covering Style Anchor, `HF-END`, Verbatim Copy, Zero-Stretch & Multi-Panel Plan, Full-Length & Alpha Plan, JianYing-Safe Transition Plan, Missing-Shot Summary, BGM Plan, Media Copy Manifest, and Storyboard. 按 `references/automation.md` 为第 9 节每镜写实际审片编号和起止时间，替换示例与占位符，提交前完成确认正文与锁定字幕的逐字校验。
 
 **分镜审批必须硬停。** 保存后在当前回复中发出完整分镜表（模板第 9 节），附文件路径、文案差异和待确认事项。若仍有分歧，先逐题解决并重新提交。审批时只问是否批准此版，随后结束本轮。收到用户明确批准当前版本（如「批准这版分镜，开始执行」）才可进入 Phase 5。修改后重新发完整表并再次等待。收到文件、沉默、含糊回复或 Codex 的 Plan 模式、任务计划、工具批准都不能代替用户审批。审批前只允许建档、读取资料、访谈、只读审片及输出审片图和规划文档，禁止复制素材、处理底片、交付音乐提示词、渲染动效或操作 ChatCut 工程。
 
@@ -140,6 +140,12 @@ Read `references/footage-and-color-guide.md`, `references/luxury-aesthetic-guide
 
 1. For every `USED` item outside `<project-folder>/`, **COPY (never move)** into `03_footage/`, `02_voiceover/`, `04_audio_bgm/`, or `01_script/` (save inline script UTF-8 as `01_script/script.md`). Copy approved logo if used.
 2. Only reuse a same-size file after verifying identical contents. Append `_02` on any different content and verify copied bytes. Skip unused clips. Lock all downstream paths inside `<project-folder>/`.
+
+### Step 1B: 新建并固定本期工程
+
+首次执行先按 `references/automation.md` 核对 `gate`，在任何 ChatCut 原生处理、导入或排轨前，用 `create_project` 新建以项目文件夹命名的本地空白工程，使用已确认画布和帧率。只读回本次返回的工程及时间线，确认空轨并用 `scripts/chatcut.py` 绑定。禁止列举、打开、克隆、引用其他草稿。接续或返修只核对并使用已绑定 ID。身份缺失、回读失败或不符时停下，禁止猜测、切换或重复创建。
+
+每个 `push_asset` 请求默认显式设置 `skipTranscription: true`。需要云端转写时必须先说明具体文件、将上传音频和用途，单独询问并等用户明确同意。分镜、工具权限或其他文件的批准均不能代替。按执行指南登记每份真实导入回执。
 
 ### Step 2: Full-Length, Native-Aspect Non-Destructive Processing (ZERO Trimming, ZERO Stretching!)
 
@@ -166,9 +172,9 @@ Follow `references/luxury-aesthetic-guide.md` Sec 1 & 2B:
 2. **Unique `HF-END`**: Build `hf-end.*` from scratch per THIS video's confirmed design (alpha V3 or standalone opaque V2). Never reuse prior code.
 3. **100% Verbatim Copy & Visual QA**: Copy strings character-for-character (0 diff). Composite temporary preview frames ONLY inside `05_work/_inspect/` to verify legibility, `0 □` glyphs, and zero clipping.
 
-### Step 5: Brand-New Project in ChatCut Desktop (JianYing-Safe Transitions + Uniform Scale + Soft Trim + Verbatim Subtitles)
+### Step 5: Assemble the Newly Bound ChatCut Desktop Project (JianYing-Safe Transitions + Uniform Scale + Soft Trim + Verbatim Subtitles)
 
-1. NEVER **list**, open, clone, or reference other ChatCut drafts. Create a **brand-new empty local ChatCut project** named `<project-folder>` with confirmed canvas (`1080x1920` or `1920x1080`) and fps.
+1. NEVER **list**, open, clone, or reference other ChatCut drafts. Use only the **brand-new empty local ChatCut project** created in Step 1B. Recheck project and timeline IDs, canvas (`1080x1920` or `1920x1080`) and fps.
 2. Import ONLY workspace paths inside `<project-folder>/`. Assemble strictly separated tracks (NEVER flatten V3 into V1, NEVER group overlays into compound clips with V1):
    - **A1 (Voiceover)**
    - **V1 (Footage + Multi-Panel `V1a/V1b/V1c`)**: Place **full-length native-aspect clips**, soft-trim on timeline (1-2 sentence slow-motion long takes), lock **uniform scaling (`scaleX == scaleY`)**. For 2/3-panel collages, stack clips with mask/crop + silky staggered ease-out entrance, 2%-4% slow drift, and smooth exit keyframes. **JianYing-Safe Transitions**: NEVER add incompatible ChatCut-exclusive transitions! Use **clean hard cuts** (for 1-click JianYing `应用到全部`) OR **cross-track `0.4s-0.8s` overlap + opacity fade-in (`0%->100%`)** for lossless dissolves.
@@ -179,7 +185,7 @@ Follow `references/luxury-aesthetic-guide.md` Sec 1 & 2B:
 
 ### Step 6: Delivery QA, JianYing Pro Export Note & Douyin Blue-V Publishing Pack
 
-1. 用 `chatcut_desktop` 针对本次新建工程回读时间轴，核对工程标识、轨道、素材和时长后才能报告已排轨。错误、超时或无法回读时停下说明，不得把计划、脚本或导入素材当作排轨成功。通过后核对下列验收项。
+1. 用 `chatcut_desktop` 针对本次新建工程回读时间轴，核对工程和时间线标识、轨道、片段、导入素材及起止帧后才能报告已排轨。当前响应字段映射待真机验证，见 `references/automation.md`。人工复核必须附具体对象、结论和可定位的实际证据。错误、超时或无法回读时停下说明，不得把计划、脚本或导入素材当作排轨成功。通过后核对下列验收项。
    - [ ] Brand-new ChatCut project (0 listing/reuse of other drafts) with JianYing-safe transitions.
    - [ ] **ZERO Stretching & Multi-Panel Passed**: Native `DAR`, `SAR=1:1`, `scaleX == scaleY`, 0 stretched frames.
    - [ ] **Full-Length Handles & Decoupled Alpha Passed**: ZERO `ffmpeg` physical trimming; ZERO baked overlays (all V3 verified alpha `.mov`).

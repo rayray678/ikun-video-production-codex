@@ -83,6 +83,8 @@ After approval, **COPY (never move) ONLY `YES` items** into `<project-folder>/` 
 
 ## 9. Shot-by-Shot Storyboard (Zero-Stretch + Animated Multi-Panel + Full-Length V1 Soft Trim + Decoupled V3 Alpha + `HF-END`)
 
+下表仅为构思示例，不能直接提交。按 `references/automation.md` 替换第 9 节全部示例。每镜填写真实起止时间，底片栏标明审片编号、原速区间与变速倍数，例如 `clip-0001[00:01-00:05.5]@0.5x`。多格分别写编号。纯 V2 整屏卡的底片栏只写 `V2`，动效栏也须注明 V2。无内容的其他单元格填「无」。
+
 | Shot | Timecode | Scale / Layout | Exact Verbatim Script Line(s) Covered | Inspected Visual Match | V1 Full-Length Clip(s) + Motion / Reframe + ChatCut Soft In/Out | Color Action (Full-Clip 灰片 / Match) | V2 / V3 Decoupled HyperFrames (Alpha) | JianYing-Safe Transition & Audio |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 01 | 00:00-00:09.0 | Wide (Long Take) | "Sentence 1... Sentence 2..." *(2 sentences, 1 continuous shot)* | Golden-hour drone glide across resort & infinity pool | `drone_pool.mp4 (9:16 Native; Full clip; ChatCut V1 trim 00:01-00:05.5 @ 0.5x)` | Full-clip D-Log -> Chosen Look | `V3 HF-01: Opener (Alpha)` | Clean cut or 0.5s cross-track opacity fade |

@@ -11,12 +11,19 @@ MEMORY = ".agents/rules/video-revision-memory.md"
 
 
 def init(root, report, memory=None):
-    validate(report)
     root = Path(root).resolve()
     require(root != Path(root.anchor) and not root.is_relative_to(SKILL),
             "请选择独立的视频项目目录")
     state = local(root, STATE)
     old = read_json(state) if state.exists() else {}
+    try:
+        validate(report)
+    except (ValueError, OSError, KeyError, TypeError, AttributeError):
+        # An unsuccessful resume must not leave the project enabled by an earlier pass.
+        cached = local(root, WORK + "/preflight.json")
+        if old.get("schema") == 1 and cached.is_file():
+            write(cached, {"ok": False, "reason": "接续预检失败"})
+        raise
     if memory:
         mem = Path(memory).resolve(strict=True)
         require(mem.is_file() and mem.name == "video-revision-memory.md", "请选择同店现有记忆文件")

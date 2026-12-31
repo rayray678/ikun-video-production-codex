@@ -9,6 +9,7 @@ import check_alpha
 import check_copy
 import check_duration
 import check_orientation
+import timeline
 from common import (WORK, cli, digest, invalidate, local, nonempty, number, probe, read_json,
                     require, run, write)
 from project_state import gate, reviewed
@@ -40,38 +41,43 @@ def transition(item):
             and item["opacity"] == [0, 100], "只允许硬切或跨轨 0.4–0.8s 不透明度淡入")
 
 
-def validate_readback(raw, project_id):
-    """Check captured MCP JSON. Do not trust an ID substring, a failed call or empty tracks."""
-    identifiers, tracks = set(), []
-    def visit(obj):
-        if isinstance(obj, dict):
-            for name, value in obj.items():
-                field = name.lower().replace("_", "")
-                if field in ("error", "errors", "iserror") and value:
-                    raise ValueError("MCP 回读有错误")
-                if field in ("success", "ok") and value is False:
-                    raise ValueError("MCP 回读未成功")
-                if field == "status" and str(value).lower() in ("failed", "error", "timeout"):
-                    raise ValueError("回读超时或失败")
-                if field == "projectid":
-                    identifiers.add(str(value))
-                if field == "tracks" and isinstance(value, (dict, list)) and value:
-                    tracks.append(value)
-                visit(value)
-        elif isinstance(obj, list):
-            for child in obj:
-                visit(child)
-    visit(read_json(raw))
-    require(identifiers == {project_id} and tracks, "需本工程标识和非空时间轴回读")
-    clips = []
-    for group in tracks:
-        for track in group.values() if isinstance(group, dict) else group:
-            if isinstance(track, dict):
-                for key in ("clips", "items", "segments"):
-                    entries = track.get(key, [])
-                    if isinstance(entries, (list, dict)):
-                        clips.extend(entries.values() if isinstance(entries, dict) else entries)
-    require(any(isinstance(c, dict) and c for c in clips), "轨道没有实际片段明细，补充当前工程回读")
+def review_complete(root, data, note):
+    """Verify the referenced evidence exists. Artistic judgment remains human."""
+    if not isinstance(note, dict) or note.get("passed") is not True:
+        return False
+    for field in ("object", "result"):
+        text = note.get(field)
+        if not nonempty(text) or len(text.strip()) < 2 or text.strip().casefold() in (
+                "true", "false", "ok", "yes", "通过", "占位", "示例", "测试", "无异常", "未通过", "失败"):
+            return False
+    ref = note.get("evidence")
+    if not isinstance(ref, dict) or ("file" in ref) == ("readback" in ref):
+        return False
+    try:
+        if "file" in ref:
+            path = media_file(root, ref["file"], [WORK + "/_inspect", WORK + "/covers",
+                              WORK + "/processed-footage", WORK + "/hyperframes-assets",
+                              "01_script", "02_voiceover", "03_footage", "04_audio_bgm"])
+            return path.suffix.lower() in (
+                ".png", ".jpg", ".jpeg", ".webp", ".mov", ".mp4", ".wav", ".mp3", ".m4a",
+                ".txt", ".md", ".json", ".log", ".srt") and digest(path) == ref["sha256"]
+        path = media_file(root, data["readback"], [WORK + "/_inspect"])
+        pointer = ref["readback"]
+        if digest(path) != ref["sha256"] or not isinstance(pointer, str) or not pointer.startswith("/tracks/"):
+            return False
+        value = read_json(path)
+        for key in pointer[1:].split("/"):
+            if isinstance(value, list):
+                if not key.isdecimal():
+                    return False
+                value = value[int(key)]
+            elif isinstance(value, dict):
+                value = value[key.replace("~1", "/").replace("~0", "~")]
+            else:
+                return False
+        return value is not None and (not isinstance(value, (dict, list, str)) or bool(value))
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return False
 
 
 def verify_edit(root, state, data, results):
@@ -79,7 +85,6 @@ def verify_edit(root, state, data, results):
     project_id = data["project_id"]
     require(nonempty(project_id) and data["new_empty"] is True, "未核实本次新建的空白工程")
     raw = media_file(root, data["readback"], [WORK + "/_inspect"])
-    validate_readback(raw, project_id)
     width, height = data["canvas"]
     require((width, height) in COVERS.values(), "项目分辨率无效")
     results["readback_hash"] = digest(raw)
@@ -87,7 +92,10 @@ def verify_edit(root, state, data, results):
     stamped = {k: v for k, v in data.items() if k not in ("covers", "review")}
     fingerprints = {data["readback"]: results["readback_hash"]}
     used = {rec["id"]: rec for rec in reviewed(root, state["copies"])}
-    require({item["id"] for item in data["v1"]} == set(used), "V1 素材和批准的选用清单不符")
+    results.update(timeline.verify(root, state, data, raw, used))
+    if data["captions"]:
+        cap = data["caption_readback"]
+        fingerprints[cap] = digest(local(root, cap))
     results["v1"] = []
     for item in data["v1"]:
         key = item["id"]
@@ -135,10 +143,10 @@ def verify_edit(root, state, data, results):
             m = probe(file)
             require((m["width"], m["height"]) == (width, height) and m["rotation"] == 0, "V2 画布不符")
             results["hf"][key] = "V2 整屏卡，须目视确认无底片"
-    for file in data["audio"]:
-        fingerprints[file] = digest(media_file(root, file, ["02_voiceover", "04_audio_bgm", "03_footage"]))
-    require(any(Path(file).parts[0] == "04_audio_bgm" for file in data["audio"]) or
-            data.get("chatcut_bgm") is True, "缺本期背景音乐或内置音乐回读")
+    for item in data["audio"]:
+        if item.get("builtin") is not True:
+            file = item["file"]
+            fingerprints[file] = digest(media_file(root, file, ["02_voiceover", "04_audio_bgm", "03_footage"]))
     results["edit_stamp"] = hashlib.sha256(json.dumps([stamped, fingerprints],
                                           sort_keys=True).encode()).hexdigest()
 
@@ -221,15 +229,14 @@ def audit(root, stage):
             if stage == "final":
                 require(earlier["checked"]["publish"] == results.get("publish"), "发布包已变更，须重新验收")
         notes = data.get("review", {})
-        report["pending"] = [key for key in required if not nonempty(notes.get(key)) or
-                             notes[key].strip().lower() in ("true", "ok", "yes", "是", "通过", "占位")]
+        report["pending"] = [key for key in required if not review_complete(root, data, notes.get(key))]
         report["review_notes"] = notes
     except (ValueError, OSError, KeyError, IndexError, TypeError, ArithmeticError, AttributeError) as exc:
         report["errors"].append(f"输入或审批无效 {exc}")
     report["ok"] = not (report["errors"] or report["pending"])
     report["status"] = ("FAILED" if report["errors"] else
                         "REVIEW_REQUIRED" if report["pending"] else "CHECKS_PASSED")
-    report["scope"] = "检查本地文件、回读清单和复核记录。需另行实测剪映导出，不能据此声称已导出。"
+    report["scope"] = "回读字段映射待真机验证。仅核对本地文件与所给证据，不能证明已目视复核或已验证剪映导出。"
     write(local(root, WORK + f"/qa-{stage}.json"), report)
     return report
 

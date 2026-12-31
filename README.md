@@ -1,4 +1,4 @@
-# ikun 酒店短视频制作 · Codex v2.3.0
+# ikun 酒店短视频制作 · Codex v2.3.1
 
 `ikun-video-production` 用于酒店实拍短视频制作、ChatCut 排轨、剪映交接、抖音蓝V发布包和竖屏＋横屏双封面。排轨使用本机 **ChatCut Desktop MCP**，可同时在剪映中手动精修其他草稿。
 
@@ -41,7 +41,11 @@ npx --yes skills add rayray678/ikun-video-production-codex --skill ikun-video-pr
 | [Node.js](https://nodejs.org/en/download) | 安装满足 HyperFrames 要求的 LTS 版本，确认 Node.js、npm、npx 可运行。 |
 | [HyperFrames](https://hyperframes.heygen.com/guides/with-codex) | 执行 `npx hyperframes skills update`，核实 `~/.agents/skills/hyperframes/SKILL.md` 可读。 |
 
-## v2.3.0 增加了哪些自动检查
+## v2.3.1 执行与验收
+
+本版按当前 Codex 会话检查 12 个 ChatCut 工具。重新预检后用最新报告接续项目。每条视频首次执行先创建空白工程，固定工程和时间线标识。导入默认关闭云端转写，需要时先针对该文件取得用户明确同意。
+
+**回读字段映射待真机验证。** 目前用离线样本测试了分镜、导入回执、时间线和复核证据的对应关系。实际响应格式不匹配时停止验收，保留原始响应。尚未完成真实工程排轨或剪映导出验证。
 
 | 制作环节 | 脚本检查和输出 |
 | --- | --- |
