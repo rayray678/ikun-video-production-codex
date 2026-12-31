@@ -10,6 +10,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import chatcut
+import desktop_fixture as wire
 import check_alpha
 import check_copy
 import check_duration
@@ -241,9 +242,9 @@ class Workflow(unittest.TestCase):
         work = root / WORK
         mov = "05_work/hyperframes-assets/end.mov"
         alpha(root / mov, "1080x1920")
-        target = dict(projectId="fixture-only", timelineId="timeline-test")
-        write(root/chatcut.CREATED, target)
-        write(root/chatcut.EMPTY, dict(**target, tracks=[]))
+        target = wire.new_target()
+        wire.created(root/chatcut.CREATED, target)
+        wire.capture(root/chatcut.EMPTY, target, frames=0)
         chatcut.bind(root, state.gate(root), 30)
         raw = dict(**target, tracks=[])
         manifest = dict(revision=token, project_id=target["projectId"], timeline_id=target["timelineId"],
@@ -254,25 +255,25 @@ class Workflow(unittest.TestCase):
                                      speed=1, scaleX=1, scaleY=1, transition="cut")),
             ("V3", "hf", 51, 9, dict(id="HF-END", text="测试片尾", file=mov)),
             ("A2", "audio", 0, 60, dict(builtin=True))]:
-            asset, track, item = "asset-" + role, "track-" + role, "item-" + role
+            asset, track, item = (str(uuid4()) for _ in range(3))
             if "file" in extra:
                 prep = chatcut.prepare(root, state.gate(root), extra["file"])
                 self.assertTrue(prep["push_asset"]["skipTranscription"])
-                write(root/prep["save_response"], dict(assetId=asset))
+                wire.push(root, prep, asset)
                 chatcut.register(root, state.gate(root))
             manifest[group].append(dict(track=role, track_id=track, item_id=item, asset_id=asset,
                                         start_frame=start, duration_frames=frames, **extra))
             raw["tracks"].append(dict(id=track, order=len(raw["tracks"]), type="audio" if group == "audio" else "video",
                                       items=[dict(id=item, assetId=asset, trackId=track,
                                                   startFrame=start, durationFrames=frames)]))
-        write(root/manifest["readback"], raw)
+        wire.capture(root/manifest["readback"], target, raw["tracks"])
         write(root/qa.INPUT, manifest)
         return manifest, raw
 
     def review_note(self, key):
         path = self.root/WORK/"_inspect/readback.json"
         return dict(passed=True, object="合成样本 " + key, result="离线测试已核对对应样本 " + key,
-                    evidence=dict(readback="/tracks/0/items/0", sha256=digest(path)))
+                    evidence=dict(readback="/content/0/text", sha256=digest(path)))
 
     def test_full_delivery_fixture_and_failed_readback(self):
         manifest, _ = self.timeline_fixture()

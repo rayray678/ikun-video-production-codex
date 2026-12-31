@@ -6,6 +6,8 @@ import unittest
 from unittest.mock import patch
 
 import test_workflow as base
+import desktop_fixture as wire
+import desktop
 from common import PLAN, STATE, WORK, digest, read_json, write
 import chatcut
 import delivery_qa as qa
@@ -171,16 +173,15 @@ class Guardrails(unittest.TestCase):
 
     def test_chatcut_must_be_empty_and_bound_once(self):
         self.f.approve()
-        target = dict(projectId="p", timelineId="t")
-        write(self.root/chatcut.CREATED, target)
+        target = wire.new_target()
+        wire.created(self.root/chatcut.CREATED, target)
         with self.assertRaises(ValueError):
             chatcut.prepare(self.root, state.gate(self.root), "03_footage/"+self.f.clip.name)
-        for change in [dict(timelineId="another", tracks=[]), dict(tracks=[
-                dict(id="v", type="video", items=[{"id": "old"}])]), dict(hasMore=True, tracks=[])]:
-            write(self.root/chatcut.EMPTY, {**target, **change})
+        for change, frames, more in [({"timelineId": "another"}, 0, False), ({}, 60, False), ({}, 0, True)]:
+            wire.capture(self.root/chatcut.EMPTY, {**target, **change}, frames=frames, more=more)
             with self.assertRaises(ValueError):
                 chatcut.bind(self.root, state.gate(self.root), 30)
-        write(self.root/chatcut.EMPTY, {**target, "tracks": []})
+        wire.capture(self.root/chatcut.EMPTY, target, frames=0)
         chatcut.bind(self.root, state.gate(self.root), 30)
         self.assertEqual(state.update(self.root, "gate")["chatcut"], target)
         with self.assertRaises(ValueError):
@@ -194,7 +195,7 @@ class Guardrails(unittest.TestCase):
         file = "03_footage/"+self.f.clip.name
         def request(consent=None):
             response = chatcut.prepare(self.root, state.gate(self.root), file, consent)
-            write(self.root/response["save_response"], dict(assetId="asset-V1"))
+            wire.push(self.root, response, wire.new_target()["projectId"])
             chatcut.register(self.root, state.gate(self.root))
             return response["push_asset"]
         self.assertIs(request()["skipTranscription"], True)
@@ -224,22 +225,27 @@ class Guardrails(unittest.TestCase):
         bound = state.gate(self.root)
         used = {r["id"]: r for r in read_json(self.root/base.REVIEW)}
         path = self.root/manifest["readback"]
+        target = chatcut.identity(bound["chatcut"])
         def check(capture):
-            write(path, capture)
+            wire.capture(path, chatcut.identity(capture), capture["tracks"], more=capture.get("hasMore", False))
             timeline.verify(self.root, bound, manifest, path, used)
         check(raw)
         for change in (dict(projectId="foreign"), dict(timelineId="other"), dict(tracks=[]),
-                       dict(tracks=raw["tracks"][2:]), dict(tracks=raw["tracks"][:1]),
-                       dict(hasMore=True), dict(isError=True), dict(tracks=[dict(items=[dict(junk=True)])])):
+                       dict(tracks=raw["tracks"][2:]), dict(tracks=raw["tracks"][:1]), dict(hasMore=True)):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 check({**raw, **change})
-        for field, value in (("id","wrong"), ("trackId","wrong"), ("assetId","wrong"),
+        for field, value in (("id","0123456789"), ("trackId","0123456789"), ("assetId","0123456789"),
                              ("startFrame",1), ("durationFrames",0), ("durationFrames",8),
-                             ("durationFrames",True), ("projectId","foreign")):
+                             ("durationFrames",True), ("timelineId","0123456789")):
             broken = deepcopy(raw)
             broken["tracks"][0]["items"][0][field] = value
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 check(broken)
+        for malformed in (dict(isError=True), dict(tracks=[dict(items=[dict(junk=True)])]),
+                          dict(**target, tracks=raw["tracks"])):
+            write(path, malformed)
+            with self.assertRaises(ValueError):
+                timeline.verify(self.root, bound, manifest, path, used)
         broken = deepcopy(raw)
         broken["tracks"][0]["items"][0]["durationFrames"] = 15
         manifest["v1"][0]["duration_frames"] = 15
@@ -253,19 +259,21 @@ class Guardrails(unittest.TestCase):
         path = self.root/data["readback"]
         data["captions"] = ["真实，字幕"]
         data["caption_readback"] = "05_work/_inspect/captions.json"
-        response = dict(projectId=data["project_id"], timelineId=data["timeline_id"],
-                        cards=[dict(displayText="真实，字幕")])
         cap = self.root/data["caption_readback"]
-        write(cap, response)
+        target = chatcut.identity(bound["chatcut"])
+        wire.captions(cap, target, data["captions"])
         timeline.verify(self.root, bound, data, path, used)
-        for change in (dict(timelineId="wrong"), dict(page={"nextOffset":42}),
-                       dict(cards=[dict(displayText="真实,字幕")])):
-            write(cap, {**response, **change})
+        import json
+        body = json.loads(read_json(cap)["content"][0]["text"])
+        for change in (dict(timelineId="wrong"), dict(page=dict(body["page"], nextOffset=42)),
+                       dict(cards=[dict(body["cards"][0], text="真实,字幕")]),
+                       dict(cards=[dict(body["cards"][0], hidden=True)])):
+            write(cap, wire.response({**body, **change}))
             with self.assertRaises(ValueError):
                 timeline.verify(self.root, bound, data, path, used)
-        write(cap, response)
-        raw["tracks"][0]["order"] = 2
-        write(path, raw)
+        wire.captions(cap, target, data["captions"])
+        raw["tracks"][0]["order"], raw["tracks"][1]["order"] = 1, 0
+        wire.capture(path, target, raw["tracks"])
         with self.assertRaisesRegex(ValueError, "层级"):
             timeline.verify(self.root, bound, data, path, used)
 
@@ -295,3 +303,108 @@ class Guardrails(unittest.TestCase):
         manifest["review"] = {key:"x" for key in qa.audit(self.root,"edit")["pending"]}
         write(self.root/qa.INPUT, manifest)
         self.assertEqual(qa.audit(self.root,"edit")["status"], "REVIEW_REQUIRED")
+
+    def test_desktop_creation_first_block_only(self):
+        target = wire.new_target()
+        raw = wire.response(dict(**target, status="project-created", surface="chatcut-desktop"))
+        raw["content"].append({"type": "text", "text": "Additional instructions are not evidence."})
+        self.assertEqual(chatcut.identity(desktop.creation(raw)), target)
+        for invalid in (target, dict(raw, isError=True), wire.response(dict(**target, status="opened"))):
+            with self.assertRaises(ValueError):
+                desktop.creation(invalid)
+
+    def test_desktop_short_id_collision(self):
+        full = "01234567-89ab-4321-abcd-123456789012"
+        self.assertEqual(desktop.short(full), "0123456789")
+        with self.assertRaisesRegex(ValueError, "冲突"):
+            desktop.index_ids([full, full[:-1] + "3"])
+        for invalid in ("123", "0123456789-extra", "id0123456789"):
+            with self.assertRaises(ValueError):
+                desktop.short(invalid)
+
+    def test_desktop_push_file_and_transcription_proof(self):
+        target = wire.new_target()
+        source = self.f.testdir/"test.mov"
+        write(source, "test")
+        args = dict(projectId=target["projectId"], filePath=str(source), skipTranscription=True)
+        prep = dict(push_asset=args, save_response="05_work/_inspect/push-test.json")
+        wire.push(self.f.testdir, prep, target["timelineId"])
+        entry = dict(file="test.mov", response=prep["save_response"], consent=None)
+        self.assertEqual(chatcut.imported_asset(self.f.testdir, target, entry), target["timelineId"])
+        for change in (dict(skipTranscription=False), dict(projectId="foreign"), dict(filePath="not-this.mov")):
+            wire.request(self.f.testdir/prep["save_response"], "push_asset", {**args, **change})
+            with self.assertRaises(ValueError):
+                chatcut.imported_asset(self.f.testdir, target, entry)
+        wire.request(self.f.testdir/prep["save_response"], "push_asset", args)
+        raw = read_json(self.f.testdir/prep["save_response"])
+        raw["structuredContent"]["failed"] = 1
+        write(self.f.testdir/prep["save_response"], raw)
+        with self.assertRaises(ValueError):
+            chatcut.imported_asset(self.f.testdir, target, entry)
+
+    def test_desktop_gap_is_not_media(self):
+        example = ('V1 0123456789 video order=0\n  [0,120) gap\nV3 0987654321 video order=2\n'
+                   '  [0,60) gap\n  [60,120) video 1111111111 placed "clip" asset 2222222222 src [0,2)')
+        tracks = desktop.timeline_rows(example, 2, 3, 120)
+        self.assertEqual(tracks[0]["items"], [])
+        self.assertEqual(tracks[1]["items"][0]["durationFrames"], 60)
+        for bad in (example.replace("gap", "unrecognized"), example.replace("60,120", "60,121"),
+                    example.splitlines()[0]):
+            with self.assertRaises(ValueError):
+                desktop.timeline_rows(bad, 2, 3, 120)
+
+    def test_desktop_captions_invisible_filtered_or_truncated(self):
+        file = self.f.testdir/"caps.json"
+        target = wire.new_target()
+        wire.captions(file, target, ["一句。"])
+        import json
+        body = json.loads(read_json(file)["content"][0]["text"])
+        body["cards"][0].update(displayText="显示。")
+        self.assertEqual(desktop.caption_text(file, wire.response(body), target), ["显示。"])
+        for change in (dict(captions=dict(body["captions"], visible=False)),
+                       dict(page=dict(body["page"], hasMore=True)),
+                       dict(page=dict(body["page"], total=3))):
+            with self.assertRaises(ValueError):
+                desktop.caption_text(file, wire.response(dict(body, **change)), target)
+        wire.request(file, "read_captions", dict(**target, query="只读一条"))
+        with self.assertRaises(ValueError):
+            desktop.caption_text(file, wire.response(body), target)
+
+    def test_desktop_inspect_batches_and_cross_check(self):
+        path = self.f.testdir/"timeline.json"
+        target = wire.new_target()
+        tid = "4444444444"
+        entries = [dict(id=f"{i:010x}", assetId="eeeeeeeeee", startFrame=i,
+                        durationFrames=1, trackId=tid) for i in range(11)]
+        wire.capture(path, target, [dict(id=tid, order=0, type="video", items=entries)])
+        def read():
+            return desktop.read_timeline(path, read_json(path), target, 30, [1080,1920], {})
+        self.assertEqual(len(read()[0]["tracks"][0]["items"]), 11)
+        last = path.with_suffix(".items-2.json")
+        response = read_json(last)
+        import json
+        item = json.loads(response["content"][0]["text"])
+        item["item"]["durationFrames"] = 2
+        write(last, wire.response(item))
+        with self.assertRaisesRegex(ValueError, "详情"):
+            read()
+        write(last, response)
+        wire.request(last, "inspect_item", dict(target, projectId="another", itemIds=["000000000a"]))
+        with self.assertRaises(ValueError):
+            read()
+
+    def test_desktop_project_and_preview_must_agree(self):
+        path = self.f.testdir/"empty.json"
+        target = wire.new_target()
+        wire.capture(path, target, frames=0)
+        raw = read_json(path)
+        for change in ("projectId", "timelineId"):
+            with self.assertRaises(ValueError):
+                desktop.preview(path, raw, {**target, change:"unrelated"}, 30, [1080,1920])
+        with self.assertRaises(ValueError):
+            desktop.preview(path, raw, target, 24, [1080,1920])
+        with self.assertRaises(ValueError):
+            desktop.preview(path, raw, target, 30, [1920,1080])
+        wire.request(path, "preview_timeline", dict(**target, tracks=["V1"]))
+        with self.assertRaises(ValueError):
+            desktop.preview(path, raw, target, 30, [1080,1920])

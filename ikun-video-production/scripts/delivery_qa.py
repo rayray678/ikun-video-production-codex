@@ -1,4 +1,4 @@
-"""Audit local files and a normalized readback of the current ChatCut project."""
+"""Audit local files and raw MCP responses for the current ChatCut project."""
 import argparse
 import hashlib
 import json
@@ -63,19 +63,10 @@ def review_complete(root, data, note):
                 ".txt", ".md", ".json", ".log", ".srt") and digest(path) == ref["sha256"]
         path = media_file(root, data["readback"], [WORK + "/_inspect"])
         pointer = ref["readback"]
-        if digest(path) != ref["sha256"] or not isinstance(pointer, str) or not pointer.startswith("/tracks/"):
+        if digest(path) != ref["sha256"] or not isinstance(pointer, str) or pointer != "/content/0/text":
             return False
-        value = read_json(path)
-        for key in pointer[1:].split("/"):
-            if isinstance(value, list):
-                if not key.isdecimal():
-                    return False
-                value = value[int(key)]
-            elif isinstance(value, dict):
-                value = value[key.replace("~1", "/").replace("~0", "~")]
-            else:
-                return False
-        return value is not None and (not isinstance(value, (dict, list, str)) or bool(value))
+        blocks = read_json(path)["content"]
+        return blocks[0]["type"] == "text" and nonempty(blocks[0]["text"])
     except (OSError, ValueError, KeyError, IndexError, TypeError):
         return False
 
@@ -92,7 +83,7 @@ def verify_edit(root, state, data, results):
     stamped = {k: v for k, v in data.items() if k not in ("covers", "review")}
     fingerprints = {data["readback"]: results["readback_hash"]}
     used = {rec["id"]: rec for rec in reviewed(root, state["copies"])}
-    results.update(timeline.verify(root, state, data, raw, used))
+    results.update(timeline.verify(root, state, data, raw, used, fingerprints))
     if data["captions"]:
         cap = data["caption_readback"]
         fingerprints[cap] = digest(local(root, cap))
@@ -236,7 +227,7 @@ def audit(root, stage):
     report["ok"] = not (report["errors"] or report["pending"])
     report["status"] = ("FAILED" if report["errors"] else
                         "REVIEW_REQUIRED" if report["pending"] else "CHECKS_PASSED")
-    report["scope"] = "回读字段映射待真机验证。仅核对本地文件与所给证据，不能证明已目视复核或已验证剪映导出。"
+    report["scope"] = "核对 Desktop 的实际回读格式、本地文件与所给证据，不能证明已目视复核或已验证剪映导出。"
     write(local(root, WORK + f"/qa-{stage}.json"), report)
     return report
 

@@ -1,11 +1,8 @@
-"""Prepare MCP arguments and bind captures. No project calls are issued by this script.
-
-Wire mapping is PROVISIONAL (待真机验证). Tool definitions describe the identifiers
-and frame units, not the exact response envelopes. Accept only the shapes below.
-"""
+"""Prepare MCP arguments and bind original Desktop responses. No project calls here."""
 import argparse
 from pathlib import Path
 import uuid
+import desktop
 
 from common import STATE, WORK, cli, digest, local, nonempty, number, read_json, require, write
 
@@ -20,7 +17,7 @@ def captured(root, rel):
     require(path.is_relative_to(local(root, WORK + "/_inspect")) and path.suffix == ".json",
             "请保留本工程 _inspect 下的原始 JSON 回读")
     data = read_json(path)
-    require(isinstance(data, dict), "回读外层格式待真机验证，请保留原文并停止")
+    require(isinstance(data, dict), "回读外层格式不符，请保留原文并停止")
     check_errors(data)
     return data
 
@@ -41,7 +38,7 @@ def check_errors(obj):
 
 def identity(data):
     require(all(nonempty(data.get(k)) for k in ("projectId", "timelineId")),
-            "缺少 projectId 或 timelineId，返回结构待真机验证")
+            "缺少 projectId 或 timelineId")
     return {k: data[k] for k in ("projectId", "timelineId")}
 
 
@@ -52,32 +49,36 @@ def scope(row, bound):
 
 def tracks(raw, bound):
     require(identity(raw) == identity(bound), "不是本期工程和时间线")
-    require(isinstance(raw.get("tracks"), list), "tracks 返回结构待真机验证")
+    require(isinstance(raw.get("tracks"), list), "缺少有效的轨道列表")
     require(not raw.get("page", {}).get("nextOffset"), "时间线仍有后续分页")
     require(not any(raw.get(k) for k in ("nextOffset", "nextCursor", "hasMore", "truncated",
                                          "items", "clips", "segments")),
-            "时间线明细不全或结构待真机验证，禁止跳过分页或顶层片段")
+            "时间线明细不完整，禁止跳过分页或顶层片段")
     seen = set()
     for track in raw["tracks"]:
-        require(isinstance(track, dict), "轨道返回结构待真机验证")
+        require(isinstance(track, dict), "轨道结构无效")
         scope(track, bound)
         tid = track.get("id")
         require(nonempty(tid) and tid not in seen and track.get("type") in ("video", "audio"),
-                "轨道标识重复或轨道类型待真机验证")
+                "轨道标识重复或轨道类型无效")
         seen.add(tid)
         require(isinstance(track.get("items"), list) and not any(track.get(k) for k in
-                ("clips", "segments", "nextOffset", "hasMore", "truncated")), "轨道片段结构待真机验证")
+                ("clips", "segments", "nextOffset", "hasMore", "truncated")), "轨道片段不完整")
         yield track
 
 
 def bind(root, state, fps):
     require("chatcut" not in state, "已绑定本期工程，禁止重新创建或切换目标")
     require(state.get("copies"), "先复制已批准的素材")
-    target = identity(captured(root, CREATED))
+    receipt = captured(root, CREATED)
+    created = desktop.creation(receipt)
+    target = identity(created)
     empty = captured(root, EMPTY)
-    require(not any(t["items"] for t in tracks(empty, target)), "新建工程时间线不为空")
+    paths = [CREATED, EMPTY]
+    paths.extend([INSPECT + path.name for path in desktop.empty_timeline(
+        local(root, EMPTY), empty, created, target, fps)])
     state["chatcut"] = dict(**target, fps=number(fps, "建工程帧率"), assets={},
-                            captures={p: digest(local(root, p)) for p in (CREATED, EMPTY)})
+                            captures={p: digest(local(root, p)) for p in paths})
     write(local(root, STATE), state)
     return {"ok": True, **target}
 
@@ -85,8 +86,11 @@ def bind(root, state, fps):
 def binding(root, state):
     require("chatcut" in state, "先绑定本次新建空白工程及时间线")
     bound = state["chatcut"]
-    require(identity(bound) == identity(captured(root, CREATED)), "建工程身份已变化")
-    require(set(bound["captures"]) == {CREATED, EMPTY} and all(
+    receipt = captured(root, CREATED)
+    require(identity(bound) == identity(desktop.creation(receipt)), "建工程身份已变化")
+    required = {CREATED, EMPTY, INSPECT + "chatcut-empty.request.json",
+                INSPECT + "chatcut-empty.project.json"}
+    require(required == set(bound["captures"]) and all(
         digest(local(root, p)) == h for p, h in bound["captures"].items()), "建工程或空轨回读已变化")
     return bound
 
@@ -115,15 +119,31 @@ def prepare(root, state, file, cloud_consent=None):
     return {"ok": True, "push_asset": request, "save_response": bound["pending"]["response"]}
 
 
+def imported_asset(root, bound, entry):
+    response = captured(root, entry["response"])
+    scope(response, bound)
+    require("content" in response, "缺少原始导入回执")
+    path = local(root, entry["response"])
+    args = desktop.request(path, "push_asset", {"projectId": bound["projectId"]})
+    require(args.get("skipTranscription") is (entry["consent"] is None)
+            and entry["consent"] in (None, CONSENT), "导入转写开关与授权不符")
+    payload = desktop.payload(response)
+    require(payload.get("failed") == 0 and payload.get("succeeded") == 1
+            and len(payload["results"]) == 1, "导入回执须含单个成功结果")
+    result = payload["results"][0]
+    scope(result, bound)
+    require(result.get("success") is True and Path(result["sourcePath"]).resolve() ==
+            Path(args["filePath"]).resolve() == local(root, entry["file"]), "导入路径与本地文件不符")
+    return result["assetId"]
+
+
 def register(root, state):
     bound = binding(root, state)
     entry = bound.get("pending")
     require(entry and entry["revision"] == state["submitted"], "无本版待登记的导入请求")
     require(digest(local(root, entry["file"])) == entry["sha256"], "请求导入的文件已变化")
-    response = captured(root, entry["response"])
-    scope(response, bound)
-    aid = response.get("assetId")
-    require(nonempty(aid), "push_asset 的 assetId 返回结构待真机验证")
+    aid = imported_asset(root, bound, entry)
+    require(nonempty(aid), "push_asset 缺少 assetId")
     entry["response_hash"] = digest(local(root, entry["response"]))
     previous = bound["assets"].get(aid)
     require(not previous or (previous["file"], previous["sha256"]) == (entry["file"], entry["sha256"]),

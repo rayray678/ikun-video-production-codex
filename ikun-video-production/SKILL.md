@@ -185,7 +185,7 @@ Follow `references/luxury-aesthetic-guide.md` Sec 1 & 2B:
 
 ### Step 6: Delivery QA, JianYing Pro Export Note & Douyin Blue-V Publishing Pack
 
-1. 用 `chatcut_desktop` 针对本次新建工程回读时间轴，核对工程和时间线标识、轨道、片段、导入素材及起止帧后才能报告已排轨。当前响应字段映射待真机验证，见 `references/automation.md`。人工复核必须附具体对象、结论和可定位的实际证据。错误、超时或无法回读时停下说明，不得把计划、脚本或导入素材当作排轨成功。通过后核对下列验收项。
+1. 用 `chatcut_desktop` 针对本次新建工程回读时间轴，核对工程和时间线标识、轨道、片段、导入素材及起止帧后才能报告已排轨。本机 Desktop 回读格式与需留存的证据见 `references/automation.md`。人工复核必须附具体对象、结论和可定位的实际证据。错误、超时或无法回读时停下说明，不得把计划、脚本或导入素材当作排轨成功。通过后核对下列验收项。
    - [ ] Brand-new ChatCut project (0 listing/reuse of other drafts) with JianYing-safe transitions.
    - [ ] **ZERO Stretching & Multi-Panel Passed**: Native `DAR`, `SAR=1:1`, `scaleX == scaleY`, 0 stretched frames.
    - [ ] **Full-Length Handles & Decoupled Alpha Passed**: ZERO `ffmpeg` physical trimming; ZERO baked overlays (all V3 verified alpha `.mov`).

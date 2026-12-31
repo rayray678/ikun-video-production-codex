@@ -50,21 +50,28 @@ python -B S/check_copy.py 确认版.txt 实际版.txt
 
 以下 `C` 指 `python -B S/chatcut.py P`。脚本只准备参数、记录并核对响应，由 Codex 使用本会话实际 MCP 工具。禁止手填回执。先 `gate`、`copy`，再按次序执行。
 
-1. 首次执行时 `gate` 的 `chatcut` 为空。仅在确认尚未建工程时，先 `create_project` 新建指定名称、宽高和 fps 的本地空白工程，原始返回存入 `05_work/_inspect/chatcut-created.json`。后续操作始终传本次返回的 `projectId`，时间线操作另传 `timelineId`。用 `read_project` 核对项目与画布，用 `preview_timeline` 的 `timeline` 视图核对空轨，将原始结果存入同目录 `chatcut-empty.json`。执行 `C bind --fps 确认帧率`。创建后未完成绑定就中断时，保留回执并核实，严禁重复新建。旧项目缺少绑定证据时停止核实。
+1. 首次执行时 `gate` 的 `chatcut` 为空。仅在确认尚未建工程时，先 `create_project` 新建指定名称、宽高和 fps 的本地空白工程，原始返回存入 `05_work/_inspect/chatcut-created.json`。后续操作始终传本次返回的 `projectId`，时间线操作另传 `timelineId`。用 `read_project` 核对项目与画布，存为同目录 `chatcut-empty.project.json`。用 `preview_timeline` 的 `timeline` 视图核对空轨，原始响应和请求分别存为 `chatcut-empty.json` 与 `chatcut-empty.request.json`。执行 `C bind --fps 确认帧率`。创建后未完成绑定就中断时，保留回执并核实，严禁重复新建。旧项目缺少绑定证据时停止核实。
 2. 绑定后才能使用原生处理、导入、编辑工具。接续或返修按 `gate` 返回的 ID 重新核对。必要时只用 `target_project` 指向该工程。`get_active_project` 不指定操作目标。禁止列举其他草稿。记录稳定轨道 ID，轨道排序变化后复查，禁止只依赖 V1 等别名。
-3. 每个本地文件单独运行 `C prepare "项目相对路径"`，将输出的 `push_asset` 对象原样用作 MCP 参数。默认 `skipTranscription: true`。若确需云端转写，先明确告知文件名、上传音频和用途，单独询问并硬停。只有用户对本文件明确选择「同意将本文件音频上传云端转写」后才可附加 `--cloud-consent "同意将本文件音频上传云端转写"`。此同意只用于该次导入，禁止替用户选择。保存实际响应至 `save_response` 指定的位置，运行 `C register`，核对导入 ID 后才可处理下一份。中断时先检查待登记请求与本工程。只有核实未发出请求或明确失败且实际未导入，才能用 `C cancel-unimported --reason "已核实未导入的依据"` 记录原因并释放待登记项。超时、结果不明或已有成功回执时禁止撤销和重发。
+3. 每个本地文件单独运行 `C prepare "项目相对路径"`，将输出的 `push_asset` 对象原样用作 MCP 参数。默认 `skipTranscription: true`。若确需云端转写，先明确告知文件名、上传音频和用途，单独询问并硬停。只有用户对本文件明确选择「同意将本文件音频上传云端转写」后才可附加 `--cloud-consent "同意将本文件音频上传云端转写"`。此同意只用于该次导入，禁止替用户选择。保存实际响应至 `save_response` 指定的位置，同目录将实际请求存为同名 `.request.json`（替换后缀 `.json`），运行 `C register`，核对导入 ID 后才可处理下一份。中断时先检查待登记请求与本工程。只有核实未发出请求或明确失败且实际未导入，才能用 `C cancel-unimported --reason "已核实未导入的依据"` 记录原因并释放待登记项。超时、结果不明或已有成功回执时禁止撤销和重发。
 4. 用 `edit_track` 管轨，用 `edit_item` 放置片段，字幕用 `read_captions` 与 `edit_captions`。完成后重新回读全部时间线。用 `inspect_item` 按真实 ID 核实起止帧、源入点、变速及动效，检查工程层级与片段对应关系。
 
-### 回读清单与待验证字段
+### Desktop 0.12.31 实测回读格式
 
-**映射待真机验证。** 工具定义说明了 ID 用途、帧单位和字幕显示文字。下列返回层级、键名和分页方式是离线适配假设。尚未创建真实工程验证。若字段缺失、嵌套不同或有分页，保留响应并停下，不得把模拟数据、手工改写值或清单冒充回读。
+在 Windows 本机用一个空白工程、竖屏彩条、透明 MOV、正弦音和一句 SRT 字幕验证。颠倒轨道层级或缩短底片时验收失败，恢复后通过。未验证内置曲库、复杂特效、其他版本或剪映实际导出。字段或格式无法识别、分页未完成时保留原始数据并停止，禁止按清单填补。
 
-| 原始响应 | 当前适配器读取的字段 |
+保留每次 MCP 的完整响应对象，包括 `content` 和实际存在的 `structuredContent`。在同目录保存对应的 `*.request.json`，对象格式为 `{"tool":"工具短名","args":{}}`，其中 `args` 必须是实际调用参数。响应可能含本机路径或编辑凭据，原件只在本机项目留存，不得提交仓库或分享未脱敏原件。
+
+| 工具 | 对应本机回读和核对方式 |
 | --- | --- |
-| `create_project` | 顶层 `projectId`、`timelineId`，同时绑定两者 |
-| `push_asset` | 单文件响应的 `assetId`，关联导入路径与原文件指纹 |
-| `preview_timeline` | 顶层 `projectId`、`timelineId`、`tracks[]`，每轨 `id`、`type`、`items[]`，视频轨需有从底至顶的 `order`，每片段 `id`、`assetId`、`startFrame`、`durationFrames`，若含 `trackId` 也核对 |
-| `read_captions` | 本工程及时间线 ID、按时间排序的 `cards[].displayText`，有字幕时保存完整响应 |
+| `create_project` | 第一段 `content[0].text` 为 JSON 字符串，读取 `projectId`、`timelineId` 和画布。后续文本不是 JSON。 |
+| `read_project` | 第一段 JSON 的 `project.projectId` 和 `activeTimeline.id` 必须与建工程回执一致。核对帧率、画布、轨道数和时长。 |
+| `push_asset` | 每次仅导入一份文件，核对 `results[0].assetId`、`sourcePath`、成功计数及请求中的转写开关。 |
+| `edit_item` | 保存 `adds[].id`、`trackId`、`startFrame`、`durationFrames`。音频新增回执可能没有素材 ID，使用对应的真实导入回执。 |
+| `preview_timeline` | 只传本期 ID 与 `views:["timeline"]`，必要时增加 `limit` 以一次读全。首段为文本，核对时间线 ID、全长范围、条目数、轨道 `order` 和片段半开区间。跳过 `gap`。 |
+| `inspect_item` | 传 `itemIds`，每批至多 10 个。按单独一行 `---` 分隔多份 JSON。核对 `timeline.id`、`track.id`、`item.id`、素材、入点和时长。短 ID 按 UUID 去连字符后的前十位核对，冲突时停下。 |
+| `read_captions` | 核对未过滤的全量可见字幕，检查 `timelineId`、`page` 和 `cards[].text`。有 `displayText` 时核对显示文字。工程 ID 从请求和项目回读交叉确认。 |
+
+最终回读在 `05_work/_inspect/` 下保存。分别以 `readback.json`、`readback.project.json`、`readback.items.json`、`captions.json` 存放时间线、工程、片段详情和字幕响应。片段详情第二批起使用 `readback.items-2.json`、`readback.items-3.json` 等。每次都保留同名请求，如 `readback.items.request.json`。片段检查须完整覆盖当前时间线，禁止混用不同版本的回执。
 
 时间线原始响应保存为 `05_work/_inspect/readback.json`。将批准的计划、创建与导入回执、实际排轨记录及渲染输入整理为 `05_work/qa-input.json`，与回读独立对比。不要直接照抄回读作为预期。下例只说明清单格式，编号、帧数、路径及内容均须替换。
 
@@ -99,7 +106,7 @@ python -B S/check_copy.py 确认版.txt 实际版.txt
 ```json
 {
   "glyphs": {"passed":true,"object":"片尾逐字检查的画面与位置","result":"填写实际观察结果","evidence":{"file":"05_work/_inspect/end.png","sha256":"该图实际摘要"}},
-  "transition_readback": {"passed":true,"object":"实际轨道和片段","result":"填写实际转场核对结果","evidence":{"readback":"/tracks/0/items/0/startFrame","sha256":"readback.json 实际摘要"}}
+  "transition_readback": {"passed":true,"object":"实际轨道和片段","result":"填写实际转场核对结果","evidence":{"readback":"/content/0/text","sha256":"readback.json 实际摘要"}}
 }
 ```
 
